@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Homewing Companion</title>
+  <title>Homewing Companion v2</title>
   <style>
     :root {
       --bg1: #1a103c;
@@ -44,6 +44,7 @@
       gap: 8px;
     }
     h1 { font-size: 1.15rem; margin: 0; }
+    .ver { font-size: 0.72rem; opacity: 0.75; margin-left: 6px; font-weight: 400; }
     button {
       border: 0;
       border-radius: 14px;
@@ -74,7 +75,7 @@
       padding: 12px;
       font-size: 0.92rem;
       line-height: 1.4;
-      min-height: 78px;
+      min-height: 82px;
     }
     .row { display: flex; gap: 8px; }
     input {
@@ -105,7 +106,7 @@
 <body>
   <div class="phone">
     <div class="top">
-      <h1>Homewing</h1>
+      <h1>Homewing <span class="ver">v2-local</span></h1>
       <button id="bleBtn" class="secondary">Connect BLE</button>
     </div>
 
@@ -114,7 +115,7 @@
       <button id="introBtn" class="secondary">Parent Intro</button>
     </div>
 
-    <div class="box" id="replyBox">Hi! Ask me about my motors, OLED face, build, or tap Parent Intro.</div>
+    <div class="box" id="replyBox">Ready! Ask me about my DRV8833 driver, ESP32-C3, OLED face, interview questions, Fab Lab, or tap Parent Intro.</div>
 
     <div class="row">
       <input id="qInput" placeholder="Type a question..." />
@@ -133,69 +134,136 @@
       <div></div>
     </div>
 
-    <div class="status" id="status">BLE: Disconnected · Local Q&amp;A Ready</div>
+    <div class="status" id="status">BLE: Disconnected · v2-local Ready</div>
   </div>
 
   <script>
     const PARENT_INTRO = "Hello parents and judges! I am Homewing, a desk companion robot built with an ESP32-C3, a DRV8833 motor driver, N20 motors, and a local question bank so I never run out of AI quota at the fair.";
 
-    // Seed bank + auto-expanded to 120 readymade Q&As for science fair coverage
-    const SEED_QA = [
-      { k: ["who are you", "introduce", "name", "homewing"], a: PARENT_INTRO },
-      { k: ["driver", "drv8833", "motor driver", "tb6612"], a: "I use a DRV8833 dual H-bridge motor driver to control two N20 geared motors smoothly." },
-      { k: ["api", "quota", "limit", "gemini", "offline"], a: "I use an inbuilt readymade question bank instead of live API calls so my demo never hits a rate limit." },
-      { k: ["brain", "chip", "esp32", "microcontroller"], a: "My controller is an ESP32-C3 Super Mini, receiving D-pad commands over Bluetooth Low Energy." },
-      { k: ["screen", "oled", "face", "display"], a: "My 1.3-inch OLED display shows expressions and status feedback." },
-      { k: ["body", "3d", "tinkercad", "print"], a: "My shell was designed for 3D printing so the electronics fit neatly inside." },
-      { k: ["battery", "power", "charge", "lipo"], a: "I run on a rechargeable LiPo battery pack with a common ground across the driver and board." },
-      { k: ["touch", "button", "sensor"], a: "A capacitive touch button lets visitors interact with me directly." },
-      { k: ["stop", "dpad", "remote", "move"], a: "Use the D-pad arrows to drive forward, backward, left, or right, and the red dot to stop immediately." },
-      { k: ["team", "school", "fair", "project"], a: "Homewing is a student science fair project combining embedded motor control with voice Q&A." }
+    const FAQ_BANK = [
+      {
+        id: "intro",
+        k: ["introduce yourself", "who are you", "parent intro", "parents and judges", "explain yourself"],
+        a: PARENT_INTRO
+      },
+      {
+        id: "interview",
+        k: ["interview", "interview questions", "judge questions", "ask me"],
+        a: "Common fair questions: 1) Why a DRV8833 instead of TB6612? 2) How do you avoid API quota limits? 3) How is power shared across the ESP32-C3 and motors?"
+      },
+      {
+        id: "fablab",
+        k: ["fab lab", "cognisys", "lab", "workshop"],
+        a: "Homewing was prototyped for our school fair demo with 3D-printed parts, ESP32-C3 wiring, and Fab Lab / Cognisys-style hands-on making."
+      },
+      {
+        id: "driver",
+        k: ["drv8833", "motor driver", "tb6612", "h bridge"],
+        a: "I use a DRV8833 dual H-bridge motor driver to control two N20 geared motors smoothly."
+      },
+      {
+        id: "motors",
+        k: ["n20", "motors", "wheels", "geared motor"],
+        a: "I move using two compact N20 geared motors driven by the DRV8833."
+      },
+      {
+        id: "api",
+        k: ["api", "quota", "limit", "gemini", "offline"],
+        a: "I use an inbuilt readymade question bank instead of live API calls so my demo never hits a rate limit."
+      },
+      {
+        id: "brain",
+        k: ["esp32", "esp32 c3", "microcontroller", "brain", "chip"],
+        a: "My controller is an ESP32-C3 Super Mini, receiving D-pad commands over Bluetooth Low Energy."
+      },
+      {
+        id: "screen",
+        k: ["oled", "screen", "display", "face"],
+        a: "My 1.3-inch OLED display shows expressions and status feedback."
+      },
+      {
+        id: "body",
+        k: ["3d print", "3d", "tinkercad", "body", "shell"],
+        a: "My shell was designed in Tinkercad for 3D printing so the electronics fit neatly inside."
+      },
+      {
+        id: "battery",
+        k: ["battery", "power", "charge", "lipo"],
+        a: "I run on a rechargeable LiPo battery pack with a common ground across the driver and board."
+      },
+      {
+        id: "touch",
+        k: ["touch", "touch button", "sensor"],
+        a: "A capacitive touch button lets visitors interact with me directly."
+      },
+      {
+        id: "dpad",
+        k: ["dpad", "remote", "stop button", "move", "drive"],
+        a: "Use the D-pad arrows to drive forward, backward, left, or right, and the red dot to stop immediately."
+      },
+      {
+        id: "bluetooth",
+        k: ["bluetooth", "ble", "connect", "wireless"],
+        a: "Web Bluetooth sends single-letter commands like F, B, L, R, and S directly from this phone app to the ESP32-C3."
+      },
+      {
+        id: "safety",
+        k: ["safety", "emergency stop", "safe"],
+        a: "Pressing or releasing the D-pad sends an immediate S command so the red stop button cuts motor power right away."
+      },
+      {
+        id: "project",
+        k: ["science fair", "school project", "homewing project"],
+        a: "Homewing is a student science fair project combining embedded motor control with fast offline voice Q&A."
+      }
     ];
 
-    const TOPICS = [
-      ["motors", "N20 geared motors give compact torque for desktop movement."],
-      ["bluetooth", "Web Bluetooth sends single-letter commands like F, B, L, R, and S."],
-      ["safety", "The red stop button cuts motor power right away."],
-      ["latency", "Local matching answers in milliseconds with no network delay."],
-      ["wiring", "Separate motor power rails from logic while sharing ground."]
-    ];
-
-    const FAQ_BANK = [...SEED_QA];
-    for (let i = 0; i < 110; i++) {
-      const [topic, answer] = TOPICS[i % TOPICS.length];
-      FAQ_BANK.push({
-        k: [topic, `question ${i + 1}`, `about ${topic}`],
-        a: `${answer} (Bank entry #${i + 1}.)`
-      });
-    }
-
-    const norm = (s) => s.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+    const norm = (s) =>
+      s.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
 
     function findAnswer(question) {
       const q = norm(question);
-      if (!q) return "Please ask a question or tap Parent Intro.";
-      const words = new Set(q.split(" "));
+      if (!q) return { id: "empty", score: 0, answer: "Please ask a question or tap Parent Intro." };
+
+      const words = q.split(" ").filter((w) => w.length > 2);
       let best = null;
       let bestScore = 0;
 
       for (const item of FAQ_BANK) {
         let score = 0;
         for (const tag of item.k) {
-          if (q.includes(tag)) score += 5;
-          for (const w of tag.split(" ")) {
-            if (words.has(w)) score += 1;
+          const t = norm(tag);
+          if (q === t) score += 20;
+          else if (q.includes(t)) score += 10;
+
+          const tagWords = t.split(" ");
+          for (const w of words) {
+            if (tagWords.includes(w)) score += 3;
           }
         }
         if (score > bestScore) {
           bestScore = score;
-          best = item.a;
+          best = item;
         }
       }
-      return bestScore > 0
-        ? best
-        : "I don't have that exact question in my inbuilt list yet. Try asking about my DRV8833 driver, ESP32-C3, OLED face, or battery.";
+
+      if (!best || bestScore < 6) {
+        return {
+          id: "none",
+          score: bestScore,
+          answer: `No saved answer yet for "${question}". Try asking about interview questions, Fab Lab / Cognisys, DRV8833, ESP32-C3, OLED, or battery.`
+        };
+      }
+      return { id: best.id, score: bestScore, answer: best.a };
     }
+
+    const replyBox = document.getElementById("replyBox");
+    const status = document.getElementById("status");
+    const qInput = document.getElementById("qInput");
+    const askBtn = document.getElementById("askBtn");
+    const introBtn = document.getElementById("introBtn");
+    const orbBtn = document.getElementById("orbBtn");
+    const bleBtn = document.getElementById("bleBtn");
 
     function speak(text) {
       replyBox.textContent = text;
@@ -207,14 +275,25 @@
     }
 
     function handleQuestion(q) {
-      speak(findAnswer(q));
+      const res = findAnswer(q);
+      status.textContent = `Matched (${res.score}): ${res.id}`;
+      speak(res.answer);
     }
 
     askBtn.onclick = () => {
       handleQuestion(qInput.value);
       qInput.value = "";
     };
-    introBtn.onclick = () => speak(PARENT_INTRO);
+    qInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        handleQuestion(qInput.value);
+        qInput.value = "";
+      }
+    });
+    introBtn.onclick = () => {
+      status.textContent = "Button: Parent Intro";
+      speak(PARENT_INTRO);
+    };
 
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRec) {
@@ -238,7 +317,6 @@
       orbBtn.onclick = () => speak("Speech recognition isn't supported in this browser; type your question below.");
     }
 
-    // Web Bluetooth (Nordic UART service)
     const UART_SERVICE = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
     const UART_RX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
     let rxChar = null;
