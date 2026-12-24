@@ -8,7 +8,7 @@
     :root {
       --bg1: #1a103c;
       --bg2: #3b185f;
-      --accent1: #8b5cf6;
+      --acacent1: #8b5cf6;
       --accent2: #ec4899;
       --accent3: #38bdf8;
       --card: rgba(255, 255, 255, 0.08);
@@ -131,7 +131,7 @@
     <button id="orbBtn" class="orb">Tap to Speak</button>
 
     <div class="ask-bar">
-      <input id="textInput" type="text" placeholder="Or type a question here..." />
+      <input id="textInput" type="text" placeholder="Type any question here..." />
       <button id="sendBtn">Ask</button>
     </div>
 
@@ -162,53 +162,32 @@
       [/\bhome\s*wing\b|\bhome win\b|\bhoming\b/gi, "homewing"]
     ];
 
+    // Strict local QA bank for project-specific and science-fair questions
     const QA_BANK = [
-      { q: "How do you feel being made by three 9th graders at Fablab by Cognospace?", a: "I feel proud! Having three 9th-grade students design, wire, and program me at Fablab by Cognospace turned an idea into a real working robot.", anchors: ["feel", "cognospace", "fablab", "grade", "9th"] },
-      { q: "What is Fablab by Cognospace?", a: "Fablab by Cognospace is a hands-on makerspace where students learn 3D printing, electronics, and coding by building real projects.", anchors: ["cognospace", "fablab"] },
-      { q: "Who made you or where were you built?", a: "I was designed, 3D printed, and programmed by three 9th-grade students at Fablab by Cognospace.", anchors: ["made", "built", "who", "fablab", "cognospace"] },
-      { q: "Who are you or what is Homewing?", a: "I am Homewing, a compact AI companion robot built for science fair demos, voice Q&A, and Bluetooth driving.", anchors: ["homewing", "who", "what"] },
-      { q: "Can I ask you anything I want?", a: "Yes! Ask me anything—about how I was built, science, math, history, or general knowledge, and I will answer right away.", anchors: ["ask", "anything", "want"] },
-      { q: "Hello hi hey how are you?", a: "Hello! I am Homewing, doing great and ready for your science fair questions!", anchors: ["hello", "hi", "hey", "how are you"] },
-      { q: "Why did you use a DRV8833 motor driver?", a: "The DRV8833 dual H-bridge driver safely controls the speed and direction of both N20 wheel motors in a tiny footprint.", anchors: ["drv8833", "driver", "motor"] },
-      { q: "What does the ESP32-C3 Super Mini do?", a: "The ESP32-C3 Super Mini is my brain—it receives Bluetooth commands from this phone to control my motors and OLED screen.", anchors: ["esp32-c3", "c3", "microcontroller", "brain"] },
-      { q: "Why do you share a common ground?", a: "Connecting all ground wires together creates a shared zero-volt reference so motor noise does not reset the microcontroller.", anchors: ["ground", "common"] },
-      { q: "How does the red stop button work?", a: "Pressing the red stop button sends an instant stop command over Bluetooth that cuts power to both wheel motors right away.", anchors: ["stop", "red"] },
-      { q: "What type of motors do you use?", a: "I use two N20 micro metal gear motors that convert high motor speed into strong wheel torque for smooth driving.", anchors: ["n20", "motors", "wheels"] },
-      { q: "How do you turn left and right?", a: "I use differential steering, spinning one wheel forward while reversing or stopping the other wheel to turn smoothly.", anchors: ["turn", "left", "right", "steering"] },
-      { q: "What is on your screen?", a: "My 1.3-inch OLED display shows expressive animated eyes and live status feedback while I listen and move.", anchors: ["oled", "screen", "display", "eyes"] },
-      { q: "How do you understand my voice?", a: "Your phone converts your speech into text, searches knowledge sources in milliseconds, and speaks back clearly.", anchors: ["voice", "understand", "speech", "talk"] },
-      { q: "How does your battery system work?", a: "A rechargeable LiPo battery connects through a boost and charging module to deliver steady 5-volt power to my electronics.", anchors: ["battery", "lipo", "power", "boost"] },
-      { q: "What is the Pythagoras theorem?", a: "In a right-angled triangle, the square of the hypotenuse equals the sum of the squares of the other two sides.", anchors: ["pythagoras", "hypotenuse", "triangle"] },
-      { q: "Why should people finish a full course of antibiotics?", a: "Stopping antibiotics early lets stronger bacteria survive and adapt, creating dangerous antibiotic-resistant infections.", anchors: ["antibiotics", "bacteria", "infection"] },
-      { q: "Do antibiotics cure viral fevers like the flu?", a: "No, antibiotics only kill bacteria and do not work against viruses like the flu or common cold.", anchors: ["virus", "flu", "antibiotics"] },
-      { q: "What is the difference between AI and machine learning?", a: "Artificial Intelligence is the broad goal of smart machines, while machine learning trains algorithms on data to spot patterns.", anchors: ["ai", "machine", "learning"] },
-      { q: "What is Ohm's law?", a: "Ohm's law states that voltage equals current multiplied by resistance, written as V equals I times R.", anchors: ["ohm", "voltage", "resistance", "current"] },
-      { q: "What is photosynthesis?", a: "Photosynthesis is how green plants use sunlight, water, and carbon dioxide to make glucose food and release oxygen.", anchors: ["photosynthesis", "plants", "chlorophyll"] },
-      { q: "What does a capacitor do in a circuit?", a: "A capacitor stores electrical energy briefly to smooth out voltage dips and filter motor noise.", anchors: ["capacitor", "noise", "circuit"] },
-      { q: "What is PWM in motor control?", a: "Pulse Width Modulation switches power on and off thousands of times per second to smoothly control motor speed.", anchors: ["pwm", "speed", "pulse"] },
-      { q: "Why do lithium batteries need protection circuits?", a: "Protection circuits prevent overcharging, deep discharging, and short circuits that could overheat a lithium battery.", anchors: ["lithium", "protection", "charge"] },
-      { q: "What is Newton's first law of motion?", a: "An object stays at rest or keeps moving at constant speed in a straight line unless acted on by an outside force.", anchors: ["newton", "first", "inertia", "motion"] },
-      { q: "What is Newton's third law of motion?", a: "For every action force in nature, there is an equal and opposite reaction force.", anchors: ["newton", "third", "action", "reaction"] },
-      { q: "Why is the sky blue?", a: "Earth's atmosphere scatters shorter blue wavelengths of sunlight in all directions much more than red light.", anchors: ["sky", "blue", "scatter"] },
-      { q: "What is gravity?", a: "Gravity is the invisible force of attraction between objects with mass, keeping planets in orbit and our feet on the ground.", anchors: ["gravity", "mass", "orbit"] },
-      { q: "What is DNA?", a: "DNA is the spiral double-helix molecule inside cells that carries the genetic instructions for all living organisms.", anchors: ["dna", "genetic", "helix"] },
-      { q: "What is the speed of light?", a: "Light travels through a vacuum at approximately 300,000 kilometers per second.", anchors: ["speed", "light", "vacuum"] },
-      { q: "How do solar panels generate electricity?", a: "Solar cells use the photovoltaic effect to knock electrons loose when sunlight hits silicon, creating electric current.", anchors: ["solar", "panels", "electricity", "photovoltaic"] },
-      { q: "What is a black hole?", a: "A black hole is a region in space where gravity is so intense that nothing, not even light, can escape from inside it.", anchors: ["black", "hole", "space"] }
+      { q: "How do you feel being made by three 9th graders at Fablab by Cognospace?", a: "I feel proud! Having three 9th-grade students design, wire, and program me at Fablab by Cognospace turned an idea into a real working robot.", must: ["cognospace", "fablab", "9th", "grade", "feel"] },
+      { q: "What is Fablab by Cognospace?", a: "Fablab by Cognospace is a hands-on makerspace where students learn 3D printing, electronics, and coding by building real projects.", must: ["cognospace", "fablab"] },
+      { q: "Who made you or where were you built or who created you?", a: "I was designed, 3D printed, and programmed by three 9th-grade students at Fablab by Cognospace.", must: ["made", "built", "created", "fablab", "cognospace"] },
+      { q: "Who are you or what is Homewing or introduce yourself?", a: "I am Homewing, a compact AI companion robot built by three 9th-grade students at Fablab by Cognospace for voice Q&A and Bluetooth driving.", must: ["homewing", "introduce", "yourself"] },
+      { q: "What can you do or how do you work?", a: "I can answer your questions by voice or text, solve math problems, show expressions on my OLED screen, and drive around via Bluetooth.", must: ["what can you", "how do you work", "features"] },
+      { q: "Why did you use a DRV8833 motor driver?", a: "The DRV8833 dual H-bridge driver safely controls the speed and direction of both N20 wheel motors in a tiny footprint.", must: ["drv8833", "motor driver"] },
+      { q: "What does the ESP32-C3 Super Mini do?", a: "The ESP32-C3 Super Mini is my brain—it receives Bluetooth commands from this phone to control my motors and OLED screen.", must: ["esp32", "esp32-c3", "microcontroller"] },
+      { q: "Why do you share a common ground?", a: "Connecting all ground wires together creates a shared zero-volt reference so motor noise does not reset the microcontroller.", must: ["common ground", "ground"] },
+      { q: "How does the red stop button work?", a: "Pressing the red stop button sends an instant stop command over Bluetooth that cuts power to both wheel motors right away.", must: ["stop button", "red button", "red stop"] },
+      { q: "What type of motors do you use?", a: "I use two N20 micro metal gear motors that convert high motor speed into strong wheel torque for smooth driving.", must: ["n20", "motors"] },
+      { q: "How do you turn left and right?", a: "I use differential steering, spinning one wheel forward while reversing or stopping the other wheel to turn smoothly.", must: ["turn left", "turn right", "steering"] },
+      { q: "What is on your screen or OLED display?", a: "My 1.3-inch OLED display shows expressive animated eyes and live status feedback while I listen and move.", must: ["oled", "screen", "display", "eyes"] },
+      { q: "How does your battery system work?", a: "A rechargeable LiPo battery connects through a boost and charging module to deliver steady 5-volt power to my electronics.", must: ["lipo", "battery", "boost"] },
+      { q: "What is the Pythagoras theorem?", a: "In a right-angled triangle, the square of the hypotenuse equals the sum of the squares of the other two sides.", must: ["pythagoras", "hypotenuse"] },
+      { q: "Why should people finish a full course of antibiotics?", a: "Stopping antibiotics early lets stronger bacteria survive and adapt, creating dangerous antibiotic-resistant infections.", must: ["antibiotics"] },
+      { q: "What is Ohm's law?", a: "Ohm's law states that voltage equals current multiplied by resistance, written as V equals I times R.", must: ["ohm"] },
+      { q: "What is photosynthesis?", a: "Photosynthesis is how green plants use sunlight, water, and carbon dioxide to make glucose food and release oxygen.", must: ["photosynthesis"] },
+      { q: "What is PWM in motor control?", a: "Pulse Width Modulation switches power on and off thousands of times per second to smoothly control motor speed.", must: ["pwm", "pulse width"] }
     ];
 
     const STOP = new Set(["the","is","are","was","were","what","who","where","when","why","how","can","you","your","me","my","about","tell","give","please","for","and","with","from","that","this","have","has","does","did","into","like","some","any","of","in","on","at","to","a","an","do","it","explain","define","meaning","definition"]);
     const norm = (s) => s.toLowerCase().replace(/[^a-z0-9\s-]/g, " ").replace(/\s+/g, " ").trim();
     const cleanTranscript = (raw) => STT_FIXES.reduce((acc, pair) => acc.replace(pair[0], pair[1]), raw).trim();
     const tokensOf = (s) => norm(s).split(" ").filter((w) => w.length > 1 && !STOP.has(w));
-
-    const INDEXED_QA = QA_BANK.map((item) => ({
-      q: item.q,
-      a: item.a,
-      qNorm: norm(item.q),
-      qTokens: tokensOf(item.q),
-      anchors: item.anchors.map(norm)
-    }));
 
     function trySolveMath(q) {
       const s = q.toLowerCase()
@@ -234,91 +213,95 @@
       return null;
     }
 
-    function scoreLocalMatch(cleaned) {
+    // Strict local matcher: ONLY triggers if a specific project keyword/phrase is genuinely present
+    function matchLocalStrict(cleaned) {
       const qNorm = norm(cleaned);
-      const qTokens = tokensOf(cleaned);
-      if (!qNorm || !qTokens.length) return { best: null, score: 0 };
+      if (!qNorm) return null;
 
-      const qSet = new Set(qTokens);
       let best = null;
       let bestScore = 0;
 
-      for (const row of INDEXED_QA) {
-        const anchorHits = row.anchors.filter((a) => qSet.has(a) || qNorm.includes(a));
-        if (qTokens.length >= 2 && anchorHits.length === 0) continue;
-
-        let score = anchorHits.length * 10;
-        if (row.qNorm.includes(qNorm) && qNorm.length > 5) score += 20;
-
-        const rowSet = new Set(row.qTokens);
+      for (const row of QA_BANK) {
         let hits = 0;
-        for (const t of qTokens) {
-          if (rowSet.has(t)) {
-            hits += 1;
-            score += t.length > 4 ? 6 : 3;
-          }
+        for (const phrase of row.must) {
+          const p = norm(phrase);
+          if (qNorm.includes(p)) hits++;
         }
-        if (hits >= 2) score += hits * 4;
-
-        if (score > bestScore) {
-          bestScore = score;
+        if (hits > bestScore) {
+          bestScore = hits;
           best = row;
         }
       }
-      return { best, score: bestScore };
+      return bestScore > 0 ? best.a : null;
     }
 
-    function firstCleanSentence(text) {
+    // Clean conversational question into an exact Wikipedia topic query
+    function extractTopicQuery(cleaned) {
+      return cleaned
+        .replace(/^(can you |could you |please |hey homewing |homewing )/i, "")
+        .replace(/^(tell me about |tell me |what is the |what is a |what is an |what is |what are |who is the |who is |who was |where is |when was |why is |why do |why does |how does |how do |how is |define |explain )/i, "")
+        .replace(/[?!.,]+$/g, "")
+        .trim();
+    }
+
+    function cleanSummary(text) {
       if (!text) return null;
-      const cleanText = text.replace(/<[^>]*>/g, "").replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
-      const sentences = cleanText.split(/(?<=[.!?])\s+/);
-      return sentences[0] || cleanText;
+      const cleaned = text
+        .replace(/<[^>]*>/g, "")
+        .replace(/\s*\([^)]*\)/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      const sentences = cleaned.split(/(?<=[.!?])\s+/).filter((s) => s.length > 15);
+      return sentences.slice(0, 2).join(" ") || cleaned;
     }
 
-    // Multi-source open knowledge lookup (Wikipedia Search + DuckDuckGo Instant Answer + Wiktionary)
-    async function fetchOpenAnswer(cleaned) {
-      const keywords = tokensOf(cleaned).join(" ") || cleaned;
+    // Exact-title Wikipedia lookup first, then search fallback
+    async function fetchAccurateAnswer(cleaned) {
+      const topic = extractTopicQuery(cleaned) || cleaned;
+      if (!topic) return null;
 
-      // 1. DuckDuckGo Instant Answer API (handles full natural questions directly, CORS-friendly)
+      // Step 1: Direct exact-page summary lookup (most accurate for "What is X?" or "Who is Y?")
       try {
-        const ddgUrl = "https://api.duckduckgo.com/?q=" + encodeURIComponent(cleaned) + "&format=json&no_html=1&skip_disambig=1";
-        const dRes = await fetch(ddgUrl);
+        const directUrl = "https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(topic.replace(/\s+/g, "_"));
+        const dRes = await fetch(directUrl);
         if (dRes.ok) {
           const dData = await dRes.json();
-          const rawDdg = dData.AbstractText || dData.Answer || dData.Definition;
-          const shortDdg = firstCleanSentence(rawDdg);
-          if (shortDdg && shortDdg.length > 10) return shortDdg;
+          if (dData.type === "standard" && dData.extract) {
+            const summary = cleanSummary(dData.extract);
+            if (summary) return summary;
+          }
         }
       } catch (_) {}
 
-      // 2. Wikipedia Full-Text Search API (finds the best matching article even for long full sentences)
+      // Step 2: Wikipedia search API for multi-word or phrased questions
       try {
-        const wikiSearchUrl = "https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(keywords) + "&srlimit=1&format=json&origin=*";
-        const sRes = await fetch(wikiSearchUrl);
+        const searchUrl = "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" +
+          encodeURIComponent(topic) +
+          "&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&exsentences=2&format=json&origin=*";
+        const sRes = await fetch(searchUrl);
         if (sRes.ok) {
           const sData = await sRes.json();
-          const hit = sData && sData.query && sData.query.search && sData.query.search[0];
-          if (hit && hit.title) {
-            const sumUrl = "https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(hit.title);
-            const sumRes = await fetch(sumUrl);
-            if (sumRes.ok) {
-              const sumData = await sumRes.json();
-              const shortWiki = firstCleanSentence(sumData.extract);
-              if (shortWiki && shortWiki.length > 10) return shortWiki;
+          const pages = sData && sData.query && sData.query.pages;
+          if (pages) {
+            const firstPageId = Object.keys(pages)[0];
+            const extract = pages[firstPageId] && pages[firstPageId].extract;
+            const summary = cleanSummary(extract);
+            if (summary && !summary.toLowerCase().includes("may refer to:")) {
+              return summary;
             }
           }
         }
       } catch (_) {}
 
-      // 3. Free Dictionary API for single-word definitions
+      // Step 3: Free Dictionary API for single-word vocabulary questions
       try {
-        const singleWord = keywords.split(" ")[0];
-        if (singleWord) {
-          const dictRes = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(singleWord));
+        const words = tokensOf(topic);
+        if (words.length === 1) {
+          const dictRes = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(words[0]));
           if (dictRes.ok) {
             const dictData = await dictRes.json();
-            const def = dictData && dictData[0] && dictData[0].meanings && dictData[0].meanings[0] && dictData[0].meanings[0].definitions[0].definition;
-            if (def) return firstCleanSentence(def);
+            const def = dictData?.[0]?.meanings?.[0]?.definitions?.[0]?.definition;
+            if (def) return cleanSummary(def);
           }
         }
       } catch (_) {}
@@ -328,14 +311,15 @@
 
     async function resolveQuestion(candidates) {
       let chosenText = cleanTranscript(candidates[0] || "");
-      let topLocal = { best: null, score: 0 };
+      let localAns = null;
 
       for (const raw of candidates) {
         const c = cleanTranscript(raw);
-        const match = scoreLocalMatch(c);
-        if (match.score > topLocal.score) {
-          topLocal = match;
+        const hit = matchLocalStrict(c);
+        if (hit) {
           chosenText = c;
+          localAns = hit;
+          break;
         }
       }
 
@@ -344,15 +328,13 @@
       const mathAns = trySolveMath(chosenText);
       if (mathAns) return mathAns;
 
-      if (topLocal.best && topLocal.score >= 12) {
-        return topLocal.best.a;
-      }
+      if (localAns) return localAns;
 
       replyBox.textContent = "Thinking...";
-      const openAns = await fetchOpenAnswer(chosenText);
-      if (openAns) return openAns;
+      const wikiAns = await fetchAccurateAnswer(chosenText);
+      if (wikiAns) return wikiAns;
 
-      return "That is an interesting question about " + chosenText + "! Ask me another science or robotics question anytime.";
+      return "I couldn't find a verified answer for " + chosenText + ". Please try asking in a slightly different way!";
     }
 
     const replyBox = document.getElementById("replyBox");
