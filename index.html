@@ -112,10 +112,9 @@
 
     <div class="orb-wrap">
       <button id="orbBtn" class="orb">Tap to Speak</button>
-      <button id="introBtn" class="secondary">Parent Intro</button>
     </div>
 
-    <div class="box" id="replyBox">Ready! Ask me about my DRV8833 driver, ESP32-C3, OLED face, interview questions, Fab Lab, or tap Parent Intro.</div>
+    <div class="box" id="replyBox">...</div>
 
     <div class="row">
       <input id="qInput" placeholder="Type a question..." />
@@ -138,14 +137,7 @@
   </div>
 
   <script>
-    const PARENT_INTRO = "Hello parents and judges! I am Homewing, a desk companion robot built with an ESP32-C3, a DRV8833 motor driver, N20 motors, and a local question bank so I never run out of AI quota at the fair.";
-
     const FAQ_BANK = [
-      {
-        id: "intro",
-        k: ["introduce yourself", "who are you", "parent intro", "parents and judges", "explain yourself"],
-        a: PARENT_INTRO
-      },
       {
         id: "interview",
         k: ["interview", "interview questions", "judge questions", "ask me"],
@@ -153,8 +145,8 @@
       },
       {
         id: "fablab",
-        k: ["fab lab", "cognisys", "lab", "workshop"],
-        a: "Homewing was prototyped for our school fair demo with 3D-printed parts, ESP32-C3 wiring, and Fab Lab / Cognisys-style hands-on making."
+        k: ["fablab", "fab lab", "cognospace", "lab", "workshop"],
+        a: "Homewing was built at Fablab by Cognospace with 3D-printed parts, ESP32-C3 wiring, and hands-on making."
       },
       {
         id: "driver",
@@ -223,7 +215,7 @@
 
     function findAnswer(question) {
       const q = norm(question);
-      if (!q) return { id: "empty", score: 0, answer: "Please ask a question or tap Parent Intro." };
+      if (!q) return { id: "empty", score: 0, answer: "..." };
 
       const words = q.split(" ").filter((w) => w.length > 2);
       let best = null;
@@ -251,7 +243,7 @@
         return {
           id: "none",
           score: bestScore,
-          answer: `No saved answer yet for "${question}". Try asking about interview questions, Fab Lab / Cognisys, DRV8833, ESP32-C3, OLED, or battery.`
+          answer: `No saved answer yet for "${question}".`
         };
       }
       return { id: best.id, score: bestScore, answer: best.a };
@@ -261,7 +253,6 @@
     const status = document.getElementById("status");
     const qInput = document.getElementById("qInput");
     const askBtn = document.getElementById("askBtn");
-    const introBtn = document.getElementById("introBtn");
     const orbBtn = document.getElementById("orbBtn");
     const bleBtn = document.getElementById("bleBtn");
 
@@ -290,10 +281,6 @@
         qInput.value = "";
       }
     });
-    introBtn.onclick = () => {
-      status.textContent = "Button: Parent Intro";
-      speak(PARENT_INTRO);
-    };
 
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRec) {
