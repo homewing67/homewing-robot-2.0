@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Homewing Companion v2</title>
+  <title>Homewing Companion v3</title>
   <style>
     :root {
       --bg1: #1a103c;
@@ -34,80 +34,63 @@
       padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.45);
     }
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     h1 { font-size: 1.15rem; margin: 0; }
     .ver { font-size: 0.72rem; opacity: 0.75; margin-left: 6px; font-weight: 400; }
     button {
-      border: 0;
-      border-radius: 14px;
-      padding: 10px 14px;
-      font-weight: 600;
-      color: #fff;
-      background: linear-gradient(135deg, var(--accent1), var(--accent2));
-      cursor: pointer;
+      border: 0; border-radius: 14px; padding: 10px 14px; font-weight: 600;
+      color: #fff; background: linear-gradient(135deg, var(--accent1), var(--accent2)); cursor: pointer;
     }
     button.secondary { background: rgba(255,255,255,0.14); }
+    select {
+      border-radius: 10px; border: 1px solid rgba(255,255,255,0.2);
+      background: #1b1236; color: #fff; padding: 6px 8px; font-size: 0.78rem;
+    }
     .orb-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .orb {
-      width: 118px;
-      height: 118px;
-      border-radius: 999px;
+      width: 112px; height: 112px; border-radius: 999px;
       background: radial-gradient(circle at 30% 30%, var(--accent3), var(--accent2) 55%, var(--accent1));
       box-shadow: 0 0 32px rgba(236, 72, 153, 0.45);
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      text-align: center;
-      padding: 10px;
+      display: grid; place-items: center; font-weight: 700; text-align: center; padding: 10px;
     }
     .orb.listening { transform: scale(1.06); box-shadow: 0 0 42px rgba(56, 189, 248, 0.8); }
     .box {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 12px;
-      font-size: 0.92rem;
-      line-height: 1.4;
-      min-height: 82px;
+      background: var(--card); border-radius: 16px; padding: 12px;
+      font-size: 0.92rem; line-height: 1.45; min-height: 84px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      font-size: 0.76rem; padding: 6px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.15);
     }
     .row { display: flex; gap: 8px; }
     input {
-      flex: 1;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(0,0,0,0.25);
-      color: #fff;
-      padding: 10px 12px;
+      flex: 1; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(0,0,0,0.25); color: #fff; padding: 10px 12px;
     }
     .dpad {
-      display: grid;
-      grid-template-columns: repeat(3, 64px);
-      grid-template-rows: repeat(3, 56px);
-      gap: 8px;
-      justify-content: center;
-      margin-top: 4px;
+      display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 54px);
+      gap: 8px; justify-content: center; margin-top: 2px;
     }
     .dpad button { padding: 0; font-size: 1.2rem; background: rgba(255,255,255,0.14); }
-    .stop {
-      background: #ef4444 !important;
-      border-radius: 999px !important;
-      font-size: 0.8rem !important;
-    }
-    .status { font-size: 0.8rem; opacity: 0.85; text-align: center; }
+    .stop { background: #ef4444 !important; border-radius: 999px !important; font-size: 0.8rem !important; }
+    .status { font-size: 0.78rem; opacity: 0.85; text-align: center; word-break: break-word; }
   </style>
 </head>
 <body>
   <div class="phone">
     <div class="top">
-      <h1>Homewing <span class="ver">v2-local</span></h1>
-      <button id="bleBtn" class="secondary">Connect BLE</button>
+      <h1>Homewing <span class="ver">v3-local</span></h1>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <select id="langSel">
+          <option value="en-IN" selected>EN-IN</option>
+          <option value="en-US">EN-US</option>
+        </select>
+        <button id="bleBtn" class="secondary">BLE</button>
+      </div>
     </div>
 
     <div class="orb-wrap">
@@ -116,122 +99,112 @@
 
     <div class="box" id="replyBox">...</div>
 
+    <div class="chips" id="chips"></div>
+
     <div class="row">
-      <input id="qInput" placeholder="Type a question..." />
+      <input id="qInput" placeholder="Type or edit speech..." />
       <button id="askBtn">Ask</button>
     </div>
 
     <div class="dpad">
-      <div></div>
-      <button data-cmd="F">▲</button>
-      <div></div>
-      <button data-cmd="L">◀</button>
-      <button data-cmd="S" class="stop">●</button>
-      <button data-cmd="R">▶</button>
-      <div></div>
-      <button data-cmd="B">▼</button>
-      <div></div>
+      <div></div><button data-cmd="F">▲</button><div></div>
+      <button data-cmd="L">◀</button><button data-cmd="S" class="stop">●</button><button data-cmd="R">▶</button>
+      <div></div><button data-cmd="B">▼</button><div></div>
     </div>
 
-    <div class="status" id="status">BLE: Disconnected · v2-local Ready</div>
+    <div class="status" id="status">BLE: Disconnected · v3-local Ready</div>
   </div>
 
   <script>
+    // Fix common speech-to-text mishearings before matching
+    const STT_FIXES = [
+      [/\bcognosis\b|\bcogno space\b|\bcogno\b|\bcosmos space\b/gi, "cognospace"],
+      [/\bavailable\b/gi, "fablab"],
+      [/\bscience lab\b|\bmath lab\b|\bmaths lab\b/gi, "fablab"],
+      [/\b3rd\s*9th\b|\bthird\s*ninth\b/gi, "3rd 9th grade"],
+      [/\bdrv\s*88\s*33\b|\bdriver\s*88\s*33\b/gi, "drv8833"],
+      [/\be\s*s\s*p\s*32\b|\besp\s*32\s*c\s*3\b/gi, "esp32-c3"]
+    ];
+
     const FAQ_BANK = [
       {
-        id: "interview",
-        k: ["interview", "interview questions", "judge questions", "ask me"],
-        a: "Common fair questions: 1) Why a DRV8833 instead of TB6612? 2) How do you avoid API quota limits? 3) How is power shared across the ESP32-C3 and motors?"
+        id: "feelings_fablab",
+        chip: "Feelings & Fablab",
+        phrases: ["how do you feel", "feel about", "3rd 9th", "9th grade", "students made you"],
+        keywords: ["feel", "feeling", "proud", "happy", "grade", "students"],
+        a: "I feel proud! Being built at Fablab by Cognospace by 3rd and 9th grade students means I started as real teamwork, trial-and-error wiring, and big ideas."
       },
       {
-        id: "fablab",
-        k: ["fablab", "fab lab", "cognospace", "lab", "workshop"],
-        a: "Homewing was built at Fablab by Cognospace with 3D-printed parts, ESP32-C3 wiring, and hands-on making."
+        id: "cognospace",
+        chip: "Fablab by Cognospace",
+        phrases: ["fablab by cognospace", "fab lab by cognospace", "cognospace", "fablab", "fab lab"],
+        keywords: ["workshop", "makerspace", "built"],
+        a: "Fablab by Cognospace is where I was prototyped—combining 3D-printed parts, ESP32-C3 circuits, and hands-on testing."
+      },
+      {
+        id: "interview",
+        chip: "Interview Qs",
+        phrases: ["interview questions", "judge questions", "what do judges ask"],
+        keywords: ["interview", "judges", "questions"],
+        a: "Judges usually ask: why a DRV8833 driver, how we avoid API quota limits, how power and ground are shared, and what broke during testing."
       },
       {
         id: "driver",
-        k: ["drv8833", "motor driver", "tb6612", "h bridge"],
-        a: "I use a DRV8833 dual H-bridge motor driver to control two N20 geared motors smoothly."
-      },
-      {
-        id: "motors",
-        k: ["n20", "motors", "wheels", "geared motor"],
-        a: "I move using two compact N20 geared motors driven by the DRV8833."
-      },
-      {
-        id: "api",
-        k: ["api", "quota", "limit", "gemini", "offline"],
-        a: "I use an inbuilt readymade question bank instead of live API calls so my demo never hits a rate limit."
+        chip: "DRV8833",
+        phrases: ["drv8833", "motor driver", "h bridge"],
+        keywords: ["driver", "tb6612", "pwm"],
+        a: "I use a DRV8833 dual H-bridge driver so two N20 motors can run forward, reverse, or stop cleanly."
       },
       {
         id: "brain",
-        k: ["esp32", "esp32 c3", "microcontroller", "brain", "chip"],
-        a: "My controller is an ESP32-C3 Super Mini, receiving D-pad commands over Bluetooth Low Energy."
-      },
-      {
-        id: "screen",
-        k: ["oled", "screen", "display", "face"],
-        a: "My 1.3-inch OLED display shows expressions and status feedback."
-      },
-      {
-        id: "body",
-        k: ["3d print", "3d", "tinkercad", "body", "shell"],
-        a: "My shell was designed in Tinkercad for 3D printing so the electronics fit neatly inside."
+        chip: "ESP32-C3",
+        phrases: ["esp32-c3", "esp32 c3", "microcontroller"],
+        keywords: ["esp32", "ble", "bluetooth", "chip"],
+        a: "An ESP32-C3 Super Mini runs my firmware and listens for Bluetooth commands from the D-pad."
       },
       {
         id: "battery",
-        k: ["battery", "power", "charge", "lipo"],
-        a: "I run on a rechargeable LiPo battery pack with a common ground across the driver and board."
+        chip: "Power & Ground",
+        phrases: ["battery", "power supply", "common ground"],
+        keywords: ["power", "charge", "lipo", "ground"],
+        a: "I run on rechargeable power with a shared ground between the ESP32-C3 and the DRV8833 so motors don't reset the board."
       },
       {
-        id: "touch",
-        k: ["touch", "touch button", "sensor"],
-        a: "A capacitive touch button lets visitors interact with me directly."
-      },
-      {
-        id: "dpad",
-        k: ["dpad", "remote", "stop button", "move", "drive"],
-        a: "Use the D-pad arrows to drive forward, backward, left, or right, and the red dot to stop immediately."
-      },
-      {
-        id: "bluetooth",
-        k: ["bluetooth", "ble", "connect", "wireless"],
-        a: "Web Bluetooth sends single-letter commands like F, B, L, R, and S directly from this phone app to the ESP32-C3."
-      },
-      {
-        id: "safety",
-        k: ["safety", "emergency stop", "safe"],
-        a: "Pressing or releasing the D-pad sends an immediate S command so the red stop button cuts motor power right away."
-      },
-      {
-        id: "project",
-        k: ["science fair", "school project", "homewing project"],
-        a: "Homewing is a student science fair project combining embedded motor control with fast offline voice Q&A."
+        id: "offline",
+        chip: "No API Quota",
+        phrases: ["no api", "quota limit", "offline answers", "readymade"],
+        keywords: ["api", "quota", "limit", "gemini"],
+        a: "My answers are stored locally in the app so crowds and rate limits can't freeze the demo."
       }
     ];
 
     const norm = (s) =>
-      s.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+      s.toLowerCase().replace(/[^a-z0-9\s-]/g, " ").replace(/\s+/g, " ").trim();
 
-    function findAnswer(question) {
-      const q = norm(question);
-      if (!q) return { id: "empty", score: 0, answer: "..." };
+    function cleanTranscript(raw) {
+      let out = raw;
+      for (const [rx, rep] of STT_FIXES) out = out.replace(rx, rep);
+      return out.trim();
+    }
 
-      const words = q.split(" ").filter((w) => w.length > 2);
+    function findAnswer(rawQuestion) {
+      const cleaned = cleanTranscript(rawQuestion);
+      const q = norm(cleaned);
+      if (!q) return { id: "empty", score: 0, cleaned, answer: "..." };
+
+      const qWords = new Set(q.split(" ").filter((w) => w.length > 2));
       let best = null;
       let bestScore = 0;
 
       for (const item of FAQ_BANK) {
         let score = 0;
-        for (const tag of item.k) {
-          const t = norm(tag);
-          if (q === t) score += 20;
-          else if (q.includes(t)) score += 10;
-
-          const tagWords = t.split(" ");
-          for (const w of words) {
-            if (tagWords.includes(w)) score += 3;
-          }
+        for (const p of item.phrases) {
+          const pn = norm(p);
+          if (q === pn) score += 30;
+          else if (q.includes(pn)) score += 18;
+        }
+        for (const kw of item.keywords) {
+          if (qWords.has(norm(kw))) score += 5;
         }
         if (score > bestScore) {
           bestScore = score;
@@ -239,14 +212,15 @@
         }
       }
 
-      if (!best || bestScore < 6) {
+      if (!best || bestScore < 8) {
         return {
           id: "none",
           score: bestScore,
-          answer: `No saved answer yet for "${question}".`
+          cleaned,
+          answer: `Heard "${cleaned}". Tap one of the quick chips or ask about Fablab by Cognospace, feelings, 3rd/9th grade makers, DRV8833, or ESP32-C3.`
         };
       }
-      return { id: best.id, score: bestScore, answer: best.a };
+      return { id: best.id, score: bestScore, cleaned, answer: best.a };
     }
 
     const replyBox = document.getElementById("replyBox");
@@ -255,53 +229,61 @@
     const askBtn = document.getElementById("askBtn");
     const orbBtn = document.getElementById("orbBtn");
     const bleBtn = document.getElementById("bleBtn");
+    const langSel = document.getElementById("langSel");
+    const chipsEl = document.getElementById("chips");
+
+    FAQ_BANK.forEach((item) => {
+      const b = document.createElement("button");
+      b.className = "chip";
+      b.textContent = item.chip;
+      b.onclick = () => {
+        qInput.value = item.phrases[0];
+        handleQuestion(item.phrases[0]);
+      };
+      chipsEl.appendChild(b);
+    });
 
     function speak(text) {
       replyBox.textContent = text;
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
+        u.lang = langSel.value;
         window.speechSynthesis.speak(u);
       }
     }
 
     function handleQuestion(q) {
       const res = findAnswer(q);
-      status.textContent = `Matched (${res.score}): ${res.id}`;
+      status.textContent = `Heard: "${res.cleaned}" · ${res.id} (${res.score})`;
       speak(res.answer);
     }
 
-    askBtn.onclick = () => {
-      handleQuestion(qInput.value);
-      qInput.value = "";
-    };
-    qInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        handleQuestion(qInput.value);
-        qInput.value = "";
-      }
-    });
+    askBtn.onclick = () => { handleQuestion(qInput.value); };
+    qInput.addEventListener("keydown", (e) => { if (e.key === "Enter") handleQuestion(qInput.value); });
 
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRec) {
       const rec = new SpeechRec();
-      rec.lang = "en-US";
       orbBtn.onclick = () => {
+        rec.lang = langSel.value;
         orbBtn.classList.add("listening");
         orbBtn.textContent = "Listening...";
         rec.start();
       };
       rec.onresult = (e) => {
         const spoken = e.results[0][0].transcript;
-        qInput.value = spoken;
-        handleQuestion(spoken);
+        const fixed = cleanTranscript(spoken);
+        qInput.value = fixed;
+        status.textContent = `Raw: "${spoken}" → Fixed: "${fixed}"`;
+        handleQuestion(fixed);
       };
       rec.onend = () => {
         orbBtn.classList.remove("listening");
         orbBtn.textContent = "Tap to Speak";
       };
     } else {
-      orbBtn.onclick = () => speak("Speech recognition isn't supported in this browser; type your question below.");
+      orbBtn.onclick = () => speak("Speech recognition isn't supported here; type or tap a chip.");
     }
 
     const UART_SERVICE = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
