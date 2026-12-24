@@ -46,12 +46,7 @@
       align-items: center;
     }
     h1 { font-size: 1.2rem; margin: 0; letter-spacing: 0.3px; }
-    button {
-      border: 0;
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    button { border: 0; color: #fff; font-weight: 600; cursor: pointer; }
     .ble-btn {
       border-radius: 999px;
       padding: 8px 14px;
@@ -73,14 +68,8 @@
       padding: 14px;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .orb.listening {
-      transform: scale(1.07);
-      box-shadow: 0 0 50px rgba(56, 189, 248, 0.85);
-    }
-    .orb.speaking {
-      transform: scale(1.03);
-      box-shadow: 0 0 46px rgba(139, 92, 246, 0.9);
-    }
+    .orb.listening { transform: scale(1.07); box-shadow: 0 0 50px rgba(56, 189, 248, 0.85); }
+    .orb.speaking { transform: scale(1.03); box-shadow: 0 0 46px rgba(139, 92, 246, 0.9); }
     .reply {
       width: 100%;
       background: var(--card);
@@ -99,11 +88,7 @@
       justify-content: center;
       margin-top: 4px;
     }
-    .dpad button {
-      border-radius: 18px;
-      font-size: 1.3rem;
-      background: rgba(255, 255, 255, 0.14);
-    }
+    .dpad button { border-radius: 18px; font-size: 1.3rem; background: rgba(255, 255, 255, 0.14); }
     .dpad button:active { background: rgba(255, 255, 255, 0.28); }
     .stop {
       background: #ef4444 !important;
@@ -111,12 +96,7 @@
       font-size: 1rem !important;
       box-shadow: 0 0 18px rgba(239, 68, 68, 0.55);
     }
-    .status {
-      font-size: 0.76rem;
-      opacity: 0.72;
-      text-align: center;
-      min-height: 16px;
-    }
+    .status { font-size: 0.76rem; opacity: 0.72; text-align: center; min-height: 16px; }
   </style>
 </head>
 <body>
@@ -131,126 +111,403 @@
     <div class="reply" id="replyBox">Hi! I'm Homewing. Tap to ask me anything.</div>
 
     <div class="dpad">
-      <div></div>
-      <button data-cmd="F" aria-label="Forward">▲</button>
-      <div></div>
+      <div></div><button data-cmd="F" aria-label="Forward">▲</button><div></div>
       <button data-cmd="L" aria-label="Left">◀</button>
       <button data-cmd="S" class="stop" aria-label="Stop">●</button>
       <button data-cmd="R" aria-label="Right">▶</button>
-      <div></div>
-      <button data-cmd="B" aria-label="Backward">▼</button>
-      <div></div>
+      <div></div><button data-cmd="B" aria-label="Backward">▼</button><div></div>
     </div>
 
     <div class="status" id="status">Ready</div>
   </div>
 
   <script>
-    // Fix common speech-to-text mishearings
     const STT_FIXES = [
-      [/\bcognosis\b|\bcogno space\b|\bcogno\b|\bcosmos space\b|\bcognosys\b/gi, "cognospace"],
-      [/\bavailable\b|\bfab\s*lab\b|\bscience lab\b|\bmath lab\b|\bmaths lab\b/gi, "fablab"],
+      [/\bcognosis\b|\bcogno space\b|\bcogno\b|\bcosmos space\b|\bcognosys\b|\bcongo space\b/gi, "cognospace"],
+      [/\bavailable\b|\bfab\s*lab\b|\bscience lab\b|\bmath lab\b|\bmaths lab\b|\bpad lab\b/gi, "fablab"],
       [/\b3rd\s*9th\b|\bthird\s*ninth\b/gi, "3rd 9th grade"],
       [/\bdrv\s*88\s*33\b|\bdriver\s*88\s*33\b/gi, "drv8833"],
       [/\be\s*s\s*p\s*32\b|\besp\s*32\s*c\s*3\b/gi, "esp32-c3"],
       [/\binfo\s*sys\b|\binfosis\b|\binfo sis\b/gi, "infosys"],
       [/\bwi\s*pro\b|\bwip row\b/gi, "wipro"],
       [/\bpythagoras\b|\bpythagorean\b|\bpie thagoras\b/gi, "pythagoras"],
-      [/\banti\s*biotics\b|\banti biotic\b/gi, "antibiotics"]
+      [/\banti\s*biotics\b|\banti biotic\b/gi, "antibiotics"],
+      [/\bhome\s*wing\b|\bhome win\b/gi, "homewing"]
     ];
 
-    const KB = [
-      {
-        phrases: ["how do you feel", "feel about", "3rd 9th", "9th grade", "proud"],
-        keywords: ["feel", "feeling", "happy", "excited", "grade", "students"],
-        a: "I feel genuinely proud. Being designed and built at Fablab by Cognospace by 3rd and 9th grade students means I started from real curiosity, teamwork, and hands-on engineering."
-      },
-      {
-        phrases: ["fablab by cognospace", "cognospace", "fablab"],
-        keywords: ["workshop", "makerspace", "made"],
-        a: "I was created at Fablab by Cognospace, a hands-on maker space where students design, 3D print, wire, and bring ideas like me to life."
-      },
-      {
-        phrases: ["who are you", "introduce yourself", "what is homewing", "your name"],
-        keywords: ["homewing", "companion", "robot"],
-        a: "I'm Homewing, an interactive desk companion robot designed to chat with visitors and move around using a mobile Bluetooth controller."
-      },
-      {
-        phrases: ["drv8833", "motor driver", "h bridge"],
-        keywords: ["driver", "motors", "n20", "wheels"],
-        a: "I use a DRV8833 dual H-bridge motor driver paired with two compact N20 geared motors so I can move forward, backward, and turn smoothly."
-      },
-      {
-        phrases: ["esp32-c3", "esp32", "microcontroller"],
-        keywords: ["chip", "brain", "board", "bluetooth", "ble"],
-        a: "My main controller is an ESP32-C3 Super Mini. It receives wireless Bluetooth Low Energy commands from this phone and drives my motors in real time."
-      },
-      {
-        phrases: ["oled", "screen", "display", "face"],
-        keywords: ["expression", "eyes"],
-        a: "My 1.3-inch OLED screen acts as my face, displaying expressions and quick visual feedback."
-      },
-      {
-        phrases: ["battery", "power", "charge", "lipo"],
-        keywords: ["ground", "voltage", "boost"],
-        a: "I run on a rechargeable LiPo battery pack with a boost/charge module and a shared ground so my motors and microcontroller stay stable."
-      },
-      {
-        phrases: ["pythagoras", "pythagoras theorem", "right triangle"],
-        keywords: ["theorem", "hypotenuse", "triangle", "math"],
-        a: "The Pythagoras theorem says that in a right-angled triangle, the square of the hypotenuse equals the sum of the squares of the other two sides: a squared plus b squared equals c squared."
-      },
-      {
-        phrases: ["wipro"],
-        keywords: ["azim premji", "bengaluru"],
-        a: "Wipro is a major Indian multinational technology company headquartered in Bengaluru. It provides IT consulting, cloud services, software engineering, and digital transformation worldwide."
-      },
-      {
-        phrases: ["infosys"],
-        keywords: ["narayana murthy", "bengaluru"],
-        a: "Infosys is one of India's largest global IT services and consulting companies, headquartered in Bengaluru. It helps businesses around the world build software, AI systems, and cloud platforms."
-      },
-      {
-        phrases: ["information technology", "what is it", "about it", "it industry"],
-        keywords: ["software", "computers", "internet", "tech"],
-        a: "Information Technology, or IT, is the use of computers, software, networks, and data to store, process, and share information. It powers everything from mobile apps and banking to AI and robotics."
-      },
-      {
-        phrases: ["antibiotics", "what are antibiotics", "how do antibiotics work"],
-        keywords: ["bacteria", "infection", "medicine", "penicillin"],
-        a: "Antibiotics are medicines used to fight bacterial infections by killing bacteria or stopping them from multiplying. They do not work against viruses like the common cold or flu, and should only be taken when prescribed by a doctor."
-      },
-      {
-        phrases: ["what is ai", "artificial intelligence"],
-        keywords: ["machine learning", "smart"],
-        a: "Artificial Intelligence is the field of computer science that builds systems capable of tasks that usually need human intelligence, such as understanding speech, recognizing images, and answering questions."
-      },
-      {
-        phrases: ["newton", "gravity", "laws of motion"],
-        keywords: ["force", "mass", "acceleration", "physics"],
-        a: "Newton's three laws describe how objects move: an object stays at rest or in motion unless acted on by a force, force equals mass times acceleration, and every action has an equal and opposite reaction."
-      },
-      {
-        phrases: ["photosynthesis"],
-        keywords: ["plants", "sunlight", "chlorophyll", "oxygen"],
-        a: "Photosynthesis is how green plants use sunlight, water, and carbon dioxide to make glucose for energy, releasing oxygen into the air."
-      },
-      {
-        phrases: ["solar system", "planets", "earth", "mars"],
-        keywords: ["sun", "space", "jupiter", "moon"],
-        a: "Our solar system has the Sun at the center and eight planets orbiting it: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune."
-      },
-      {
-        phrases: ["hello", "hi homewing", "hey homewing", "good morning", "good afternoon"],
-        keywords: ["hello", "hi", "hey"],
-        a: "Hello! Great to meet you. Feel free to ask me a question or try driving me with the remote."
-      },
-      {
-        phrases: ["thank you", "thanks"],
-        keywords: ["bye", "goodbye"],
-        a: "You're very welcome! Thanks for visiting Homewing."
-      }
+    // Format: [keywords/phrases string, answer]
+    const RAW_KB = [
+      // --- Homewing & Fablab by Cognospace (24) ---
+      ["how do you feel proud 3rd 9th grade students made built", "I feel genuinely proud. Being built at Fablab by Cognospace by 3rd and 9th grade students means I started from real curiosity, teamwork, and hands-on engineering."],
+      ["fablab cognospace makerspace workshop built created", "I was created at Fablab by Cognospace, a hands-on makerspace where students design, 3D print, wire, and bring robotics ideas to life."],
+      ["who are you introduce yourself homewing name companion robot", "I'm Homewing, an interactive desk companion robot designed to chat with visitors and move around using a mobile Bluetooth controller."],
+      ["drv8833 motor driver h bridge dual channel", "I use a DRV8833 dual H-bridge motor driver paired with two compact N20 geared motors so I can move forward, backward, and turn smoothly."],
+      ["n20 geared motors wheels drive movement torque", "My movement comes from two compact N20 geared motors that give strong torque in a tiny desktop-friendly size."],
+      ["esp32 esp32-c3 super mini microcontroller brain chip", "My main controller is an ESP32-C3 Super Mini. It receives wireless Bluetooth Low Energy commands from this phone and drives my motors in real time."],
+      ["oled screen display face eyes expressions 1.3", "My 1.3-inch OLED screen acts as my face, showing animated expressions and visual feedback."],
+      ["battery power lipo rechargeable boost charge", "I run on a rechargeable LiPo battery pack with a power boost module and a shared ground so my motors and microcontroller stay stable."],
+      ["common ground wiring circuit reset brownout", "Sharing a common ground between the battery, DRV8833, and ESP32-C3 keeps voltage references consistent so motor spikes don't reset the board."],
+      ["3d print printing tinkercad body shell enclosure", "My body shell was designed in Tinkercad and 3D printed so the electronics, display, and motors fit neatly inside."],
+      ["bluetooth ble wireless connect control dpad remote", "I connect to this phone using Bluetooth Low Energy, which lets the D-pad send instant forward, backward, left, right, and stop commands."],
+      ["stop button red emergency safety cut power", "The red center dot sends an immediate stop command to cut power to both motors right away."],
+      ["touch button sensor capacitive tap interact", "I have a capacitive touch sensor so visitors can interact with me directly with a light tap."],
+      ["tb6612fng tb6612 switch change driver", "I upgraded to the DRV8833 motor driver for a cleaner, compact two-channel setup with simple PWM direction control."],
+      ["science fair school project demo exhibition", "I'm a student science fair project combining embedded electronics, 3D design, wireless robotics, and conversational voice interaction."],
+      ["how do you move steer turn left right", "I use differential steering: spinning both wheels forward goes straight, reversing goes back, and spinning them opposite ways turns left or right."],
+      ["pwm pulse width modulation speed control", "My motor driver uses PWM signals from the ESP32-C3 to smoothly control how fast each wheel spins."],
+      ["what did you learn challenges hard difficult", "The trickiest parts were fitting all components cleanly inside the 3D-printed shell, keeping wiring tidy, and making Bluetooth commands super responsive."],
+      ["future upgrades next version improvements camera", "Future upgrades could include autonomous obstacle avoidance, richer OLED animations, and voice-activated movement commands."],
+      ["arduino ide firmware code c++", "My onboard firmware is written in C++ using the Arduino IDE and flashed directly to the ESP32-C3 Super Mini."],
+      ["i2c sda scl display wiring", "My OLED display talks to the ESP32-C3 over I2C using just two data wires, SDA and SCL, plus power and ground."],
+      ["voice speech microphone listen talk", "Tap the glowing orb to speak—I convert your voice to text, find the best answer, and read it aloud."],
+      ["how much time build long", "I was built step by step over multiple sessions—designing the 3D shell, assembling the electronics, testing motor control, and tuning the phone app."],
+      ["who is your creator team maker", "I was built by a dedicated student team from 3rd and 9th grade at Fablab by Cognospace."],
+
+      // --- IT, Tech & Companies (30) ---
+      ["wipro company bengaluru azim premji", "Wipro is a major Indian multinational technology company headquartered in Bengaluru, offering IT consulting, cloud services, and software engineering worldwide."],
+      ["infosys company bengaluru narayana murthy", "Infosys is one of India's largest global IT services and consulting companies, headquartered in Bengaluru, helping businesses build software, cloud, and AI systems."],
+      ["tcs tata consultancy services", "TCS, or Tata Consultancy Services, is India's largest IT services company, operating globally across banking, cloud, AI, and enterprise software."],
+      ["hcl technologies hcltech", "HCLTech is a global Indian technology company specializing in IT infrastructure, engineering services, and enterprise software."],
+      ["tech mahindra", "Tech Mahindra is an Indian multinational IT services and consulting company known for telecom, cloud, and digital transformation."],
+      ["google alphabet sundar pichai", "Google is a global technology company known for Search, Android, YouTube, Google Cloud, and AI research."],
+      ["microsoft satya nadella windows azure", "Microsoft builds Windows, Microsoft Office, Azure cloud services, GitHub, and Xbox, serving billions of users and businesses."],
+      ["apple iphone mac tim cook", "Apple designs consumer electronics like the iPhone, iPad, and Mac, along with its iOS and macOS software ecosystems."],
+      ["amazon aws cloud bezos", "Amazon is a global e-commerce and cloud computing leader; its AWS division powers much of the modern internet."],
+      ["meta facebook instagram whatsapp", "Meta operates Facebook, Instagram, and WhatsApp, and invests heavily in AI and virtual/mixed reality."],
+      ["nvidia gpu ai chips jensen huang", "NVIDIA designs graphics processing units (GPUs) that power gaming, scientific simulations, and modern AI training."],
+      ["intel amd cpu processor", "Intel and AMD design CPUs—the central processors that run operating systems and apps inside laptops and servers."],
+      ["information technology it industry software computers", "Information Technology uses computers, software, networks, and data to store, process, and share information across nearly every modern industry."],
+      ["artificial intelligence ai machine learning", "Artificial Intelligence builds computer systems capable of tasks that usually need human intelligence, such as understanding speech, recognizing images, and reasoning."],
+      ["machine learning ml neural network training", "Machine Learning is a branch of AI where computers learn patterns from data instead of following only hand-written rules."],
+      ["deep learning neural networks", "Deep Learning uses multi-layered neural networks inspired by the brain to handle complex tasks like vision, translation, and speech."],
+      ["cloud computing servers storage aws azure", "Cloud computing lets you rent servers, storage, and databases over the internet instead of owning physical hardware."],
+      ["cybersecurity hacking firewall encryption", "Cybersecurity protects computers, networks, and personal data from unauthorized access, malware, and online attacks."],
+      ["blockchain cryptocurrency ledger bitcoin", "A blockchain is a distributed, tamper-resistant digital ledger shared across many computers to record transactions transparently."],
+      ["internet of things iot smart home sensors", "The Internet of Things connects everyday physical objects—like robots, lights, and sensors—to the internet so they can share data and respond automatically."],
+      ["python programming language coding", "Python is a beginner-friendly, widely used programming language popular for AI, data science, web backends, and automation."],
+      ["javascript web browser frontend", "JavaScript is the programming language of the web that makes websites interactive—including this Homewing interface."],
+      ["html css web design page", "HTML provides the structure of a web page, while CSS controls colors, layout, gradients, and animations."],
+      ["c++ cpp embedded arduino fast", "C++ is a high-performance programming language widely used for robotics, microcontrollers like ESP32, games, and operating systems."],
+      ["java android enterprise", "Java is a widely used object-oriented language known for running reliably on servers and Android applications."],
+      ["sql database table query", "SQL is the standard language for storing, searching, and managing structured data inside relational databases."],
+      ["git github version control", "Git tracks changes in code over time, and GitHub hosts repositories online so developers can collaborate and deploy projects."],
+      ["api interface request server", "An API (Application Programming Interface) is a structured way for two software programs to talk to each other."],
+      ["5g wireless network speed", "5G is the fifth generation of mobile networks, offering faster speeds, lower delay, and support for many connected devices."],
+      ["quantum computing qubit", "Quantum computing uses quantum bits (qubits) that can represent superpositions of 0 and 1 to solve certain complex problems faster than classical computers."],
+
+      // --- Math (30) ---
+      ["pythagoras theorem right triangle hypotenuse", "The Pythagoras theorem says that in a right-angled triangle, the square of the hypotenuse equals the sum of the squares of the other two sides: a² + b² = c²."],
+      ["pi 3.14 circle circumference", "Pi (π) is approximately 3.14159, the constant ratio of a circle's circumference to its diameter."],
+      ["area of circle radius", "The area of a circle is π × r², where r is the radius."],
+      ["area of triangle base height", "The area of a triangle is ½ × base × height."],
+      ["area of rectangle square perimeter", "A rectangle's area is length × width, and its perimeter is 2 × (length + width)."],
+      ["algebra equation variable x", "Algebra uses symbols and letters like x to represent unknown values and solve equations systematically."],
+      ["quadratic formula ax2 bx c", "The quadratic formula solves ax² + bx + c = 0 as x = (-b ± √(b² − 4ac)) / 2a."],
+      ["prime number divisible", "A prime number is a whole number greater than 1 with only two factors: 1 and itself, like 2, 3, 5, 7, and 11."],
+      ["even odd number", "Even numbers divide evenly by 2 (like 4, 8, 12); odd numbers leave a remainder of 1 (like 3, 7, 9)."],
+      ["fraction numerator denominator", "A fraction represents part of a whole: the top number is the numerator and the bottom number is the denominator."],
+      ["percentage percent hundred", "A percentage is a fraction out of 100—for example, 25% means 25 out of 100, or one quarter."],
+      ["ratio proportion compare", "A ratio compares two quantities, like 2:3, showing how much of one there is relative to the other."],
+      ["mean average median mode", "The mean is the sum divided by count, the median is the middle value when sorted, and the mode is the most frequent value."],
+      ["probability chance likelihood", "Probability measures how likely an event is, ranging from 0 (impossible) to 1 (certain)."],
+      ["trigonometry sine cosine tangent", "Trigonometry studies relationships between angles and sides of triangles using ratios like sine, cosine, and tangent."],
+      ["geometry shapes angles lines", "Geometry is the branch of math focused on shapes, sizes, angles, surfaces, and spatial relationships."],
+      ["calculus derivative integral", "Calculus studies continuous change: derivatives measure rates of change, and integrals measure accumulated area or quantity."],
+      ["fibonacci sequence spiral", "In the Fibonacci sequence, each number is the sum of the two before it: 0, 1, 1, 2, 3, 5, 8, 13, 21."],
+      ["exponent power square cube", "An exponent tells you how many times to multiply a base number by itself—for instance, 2³ = 2 × 2 × 2 = 8."],
+      ["square root radical", "The square root of a number is the value that, multiplied by itself, gives the original number (√16 = 4)."],
+      ["logarithm log", "A logarithm answers the question: to what power must a base be raised to get a given number? For example, log₁₀(100) = 2."],
+      ["parallel perpendicular lines", "Parallel lines stay the same distance apart and never meet; perpendicular lines intersect at a 90° right angle."],
+      ["acute obtuse right angle", "An acute angle is less than 90°, a right angle is exactly 90°, and an obtuse angle is between 90° and 180°."],
+      ["polygon pentagon hexagon octagon", "A polygon is a closed shape with straight sides: a pentagon has 5, a hexagon has 6, and an octagon has 8."],
+      ["volume of cube cylinder sphere", "A cube's volume is s³, and a cylinder's volume is πr²h."],
+      ["integers negative positive zero", "Integers include all positive whole numbers, negative whole numbers, and zero."],
+      ["speed distance time formula", "Speed equals distance divided by time (v = d / t)."],
+      ["simple interest principal rate", "Simple interest is calculated as I = (P × R × T) / 100."],
+      ["compound interest", "Compound interest earns interest on both the original principal and the interest already accumulated."],
+      ["binary 0 and 1 computer math", "Computers use binary—a base-2 number system using only 0s and 1s—to represent all data and instructions."],
+
+      // --- Physics & Chemistry (36) ---
+      ["newton laws of motion force inertia", "Newton's three laws say objects keep their motion unless a force acts, F = m × a, and every action has an equal and opposite reaction."],
+      ["gravity gravitation earth pull", "Gravity is the attractive force between objects with mass—it keeps us on Earth and keeps planets orbiting the Sun."],
+      ["ohms law voltage current resistance", "Ohm's law states that Voltage equals Current times Resistance: V = I × R."],
+      ["electricity current voltage circuit", "Electric current is the flow of electric charge through a conductor, driven by voltage."],
+      ["power watt energy joule", "Electrical power is measured in watts (P = V × I), and energy is measured in joules."],
+      ["magnetism magnet poles north south", "Magnets have north and south poles: opposite poles attract and like poles repel."],
+      ["friction force rough surface", "Friction is the force that resists motion when two surfaces slide against each other."],
+      ["kinetic energy motion", "Kinetic energy is the energy an object has because it is moving: ½mv²."],
+      ["potential energy stored height", "Potential energy is stored energy due to position or state, like a ball held high above the ground."],
+      ["conservation of energy", "Energy cannot be created or destroyed—it only changes from one form to another, such as electrical energy to motor motion."],
+      ["speed of light vacuum", "Light travels at about 300,000 kilometers per second in a vacuum."],
+      ["sound wave vibration frequency", "Sound travels as mechanical waves caused by vibrations; it needs a medium like air, water, or a solid to travel."],
+      ["reflection refraction mirror lens", "Reflection is light bouncing off a surface; refraction is light bending as it passes into a new material like glass or water."],
+      ["rainbow spectrum prism colors", "A rainbow forms when sunlight splits into seven colors through tiny water droplets acting like prisms."],
+      ["states of matter solid liquid gas plasma", "The main states of matter are solid (fixed shape), liquid (flows, fixed volume), gas (expands freely), and plasma."],
+      ["atom proton neutron electron", "Atoms are the building blocks of matter, made of a nucleus (protons and neutrons) surrounded by electrons."],
+      ["molecule compound element", "An element contains one kind of atom; a compound forms when two or more different elements chemically bond into molecules."],
+      ["periodic table mendeleev", "The periodic table organizes all known chemical elements by atomic number and recurring chemical properties."],
+      ["water h2o hydrogen oxygen", "Water (H₂O) is a molecule made of two hydrogen atoms bonded to one oxygen atom."],
+      ["carbon dioxide co2 gas", "Carbon dioxide (CO₂) is a gas exhaled by animals and used by plants during photosynthesis."],
+      ["oxygen o2 breathing air", "Oxygen makes up about 21% of Earth's atmosphere and is essential for cellular respiration in most living organisms."],
+      ["nitrogen n2 atmosphere", "Nitrogen makes up about 78% of Earth's atmosphere."],
+      ["acid base ph scale neutral", "The pH scale runs from 0 to 14: below 7 is acidic, 7 is neutral (pure water), and above 7 is basic (alkaline)."],
+      ["evaporation condensation boiling", "Evaporation turns liquid into gas at the surface; condensation turns gas back into liquid when cooled."],
+      ["density mass volume", "Density is mass divided by volume—it explains why a steel ship can float if its overall shape is hollow and less dense than water."],
+      ["buoyancy float archimedes", "Buoyancy is the upward force exerted by a fluid on an immersed object, equal to the weight of the fluid displaced."],
+      ["heat temperature conduction convection", "Heat flows in three ways: conduction (direct contact), convection (fluid movement), and radiation (electromagnetic waves)."],
+      ["conductor insulator copper rubber", "Conductors like copper let electricity flow easily; insulators like rubber and plastic block current for safety."],
+      ["led light emitting diode", "An LED (Light Emitting Diode) turns electricity directly into light efficiently and lasts much longer than old filament bulbs."],
+      ["resistor capacitor diode transistor", "Resistors limit current, capacitors store small charges, diodes allow one-way flow, and transistors act as tiny electronic switches."],
+      ["chemical reaction physical change", "A physical change alters shape or state without making a new substance; a chemical reaction creates new substances."],
+      ["rusting oxidation iron", "Rust forms when iron reacts with oxygen and moisture over time to create iron oxide."],
+      ["thermometer temperature celsius fahrenheit", "Water freezes at 0°C (32°F) and boils at 100°C (212°F) at sea level."],
+      ["renewable energy solar wind hydro", "Renewable energy comes from naturally replenished sources like sunlight, wind, and flowing water."],
+      ["pressure force area", "Pressure is force applied per unit area (P = F / A)."],
+      ["momentum mass velocity", "Momentum is an object's mass multiplied by its velocity (p = m × v)."],
+
+      // --- Biology & Health (34) ---
+      ["antibiotics bacteria infection penicillin", "Antibiotics are medicines that kill bacteria or stop them from multiplying. They do not work against viruses like the common cold or flu, and should only be taken as prescribed by a doctor."],
+      ["vaccine immunization immunity", "Vaccines train your immune system to recognize and fight specific germs before they can cause serious illness."],
+      ["virus bacteria difference", "Bacteria are single-celled living organisms; viruses are tiny infectious particles that need a host cell to reproduce."],
+      ["immune system white blood cells", "The immune system defends your body against infections using white blood cells, antibodies, and specialized organs."],
+      ["dna genetics genes chromosome", "DNA carries the genetic instructions for building and running living organisms, structured as a double helix."],
+      ["cell nucleus mitochondria", "Cells are the basic unit of life; the nucleus holds DNA and mitochondria generate usable energy (ATP)."],
+      ["photosynthesis plants chlorophyll sunlight", "Photosynthesis is how green plants use sunlight, water, and carbon dioxide to make glucose and release oxygen."],
+      ["heart blood circulation pump", "The human heart is a muscular organ that pumps oxygen-rich blood through arteries to the entire body."],
+      ["lungs breathing oxygen", "Lungs take in oxygen from the air you breathe and release carbon dioxide from your bloodstream."],
+      ["brain neurons nervous system", "The brain controls thoughts, memory, movement, and senses through billions of interconnected neurons."],
+      ["liver kidney organs", "The liver filters toxins and makes bile; the kidneys filter waste from blood to produce urine."],
+      ["digestion stomach intestines", "Digestion breaks down food mechanically and chemically so nutrients can be absorbed into the bloodstream."],
+      ["skeleton bones muscles", "The adult human skeleton has 206 bones that support the body, protect organs, and work with muscles for movement."],
+      ["red blood cells hemoglobin", "Red blood cells carry oxygen throughout the body using an iron-rich protein called hemoglobin."],
+      ["vitamins minerals nutrition", "Vitamins and minerals are essential micronutrients—like Vitamin C for immunity, Vitamin D for bones, and iron for blood."],
+      ["vitamin d sunlight bones", "Vitamin D helps your body absorb calcium for strong bones, and your skin produces it with moderate sunlight exposure."],
+      ["vitamin c citrus immunity", "Vitamin C supports immune health and wound healing, and is found in oranges, lemons, and peppers."],
+      ["protein carbohydrate fat", "Proteins build tissues, carbohydrates provide quick energy, and healthy fats store energy and support cell membranes."],
+      ["hydration water drink", "Drinking enough water helps regulate body temperature, transport nutrients, and keep organs working smoothly."],
+      ["sleep rest memory health", "Getting enough sleep lets the brain consolidate memories and gives the body time to repair tissues."],
+      ["exercise fitness cardio", "Regular exercise strengthens your heart, muscles, bones, and mood."],
+      ["fever temperature infection", "A fever is your body temporarily raising its temperature to help fight off an infection."],
+      ["allergy immune reaction", "An allergy happens when the immune system overreacts to a usually harmless substance like pollen, dust, or peanuts."],
+      ["diabetes insulin blood sugar", "Diabetes affects how the body regulates blood sugar, often involving insulin production or sensitivity."],
+      ["blood groups a b ab o", "The four main blood groups are A, B, AB, and O, each with either a positive or negative Rh factor."],
+      ["ecosystem food chain", "An ecosystem includes living organisms and their non-living environment interacting through food chains and energy flow."],
+      ["evolution natural selection darwin", "Evolution explains how species gradually change over generations through natural selection of helpful traits."],
+      ["mammal reptile bird amphibian", "Mammals are warm-blooded and feed young with milk; reptiles are cold-blooded with scales; birds have feathers."],
+      ["pollination bees flowers", "Pollination transfers pollen between flowers so plants can produce seeds and fruits."],
+      ["eye vision retina lens", "Light enters the eye through the pupil and lens, focusing an image onto the retina to send signals to the brain."],
+      ["ear hearing sound", "Sound waves vibrate the eardrum and tiny middle-ear bones, turning vibrations into nerve signals in the cochlea."],
+      ["skin largest organ", "The skin is the body's largest organ, protecting you from germs, injury, and temperature changes."],
+      ["first aid cut burn", "For minor cuts, wash with clean water and cover with a clean bandage; for minor burns, cool with running water."],
+      ["microscope tiny bacteria", "A microscope uses lenses to magnify objects too small for the naked eye, such as cells and bacteria."],
+
+      // --- Space, Earth & Geography (30) ---
+      ["solar system planets sun", "Our solar system has the Sun at the center and eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune."],
+      ["sun star light", "The Sun is a medium-sized G-type star whose gravity holds the solar system together and powers life on Earth."],
+      ["moon tide eclipse", "The Moon is Earth's only natural satellite; its gravity drives ocean tides and it causes solar and lunar eclipses."],
+      ["mars red planet rover", "Mars is called the Red Planet because of iron oxide dust on its surface, and robots like Curiosity and Perseverance explore it."],
+      ["jupiter largest planet", "Jupiter is the largest planet in our solar system, famous for its Great Red Spot storm."],
+      ["saturn rings", "Saturn is famous for its bright, wide system of rings made mostly of ice and rock particles."],
+      ["venus hottest planet", "Venus is the hottest planet in the solar system because its thick carbon dioxide atmosphere traps heat."],
+      ["mercury closest sun", "Mercury is the smallest planet and the closest to the Sun."],
+      ["earth atmosphere life", "Earth is the only known planet with liquid surface water, a breathable oxygen-rich atmosphere, and life."],
+      ["black hole gravity event horizon", "A black hole is a region of space with gravity so strong that nothing—not even light—can escape beyond its event horizon."],
+      ["galaxy milky way stars", "Our solar system belongs to the Milky Way galaxy, which holds over 100 billion stars."],
+      ["light year distance", "A light-year is the distance light travels in one year—about 9.46 trillion kilometers."],
+      ["isro india space chandrayaan", "ISRO is India's national space agency, celebrated for missions like Chandrayaan-3, Mangalyaan, and Aditya-L1."],
+      ["nasa space agency", "NASA is the United States space agency responsible for Apollo, Hubble, James Webb, and Mars rovers."],
+      ["eclipse solar lunar", "A solar eclipse happens when the Moon blocks the Sun; a lunar eclipse happens when Earth's shadow falls on the Moon."],
+      ["seasons tilt axis", "Earth's seasons happen because its axis is tilted about 23.5°, changing how directly sunlight hits each hemisphere."],
+      ["water cycle rain evaporation", "The water cycle moves water continuously through evaporation, condensation into clouds, precipitation as rain, and collection."],
+      ["earthquake tectonic plates", "Earthquakes occur when tectonic plates in Earth's crust suddenly slip and release built-up energy."],
+      ["volcano magma lava", "A volcano erupts when hot molten rock (magma) pushes up through Earth's crust and flows out as lava."],
+      ["climate change global warming", "Climate change refers to long-term shifts in temperatures and weather patterns, largely driven by greenhouse gas emissions."],
+      ["ozone layer uv rays", "The ozone layer in the upper atmosphere absorbs most of the Sun's harmful ultraviolet (UV) radiation."],
+      ["continents seven asia", "Earth has seven continents: Asia, Africa, North America, South America, Antarctica, Europe, and Australia."],
+      ["oceans pacific atlantic indian", "Earth's five oceans are the Pacific, Atlantic, Indian, Southern, and Arctic oceans."],
+      ["india capital new delhi", "New Delhi is the capital of India, a diverse country in South Asia with over 1.4 billion people."],
+      ["hyderabad telangana charminar", "Hyderabad is the capital of Telangana, known for Charminar, biryani, and its major tech hub HITEC City."],
+      ["bengaluru bangalore silicon valley", "Bengaluru is India's major technology hub, home to companies like Wipro, Infosys, and thousands of startups."],
+      ["mount everest highest mountain", "Mount Everest, in the Himalayas, is the highest peak above sea level at about 8,849 meters."],
+      ["nile amazon river", "The Nile and Amazon are the world's two longest rivers, shaping major ecosystems and civilizations."],
+      ["sahara desert largest", "The Sahara in North Africa is the world's largest hot desert."],
+      ["rainforest amazon lungs", "The Amazon rainforest is the world's largest tropical rainforest, hosting extraordinary biodiversity."],
+
+      // --- History, Literature, Sports & Everyday (22) ---
+      ["invention wheel electricity", "Foundational inventions like the wheel, printing press, electricity, and the internet transformed human civilization."],
+      ["thomas edison bulb nikola tesla", "Nikola Tesla pioneered alternating current (AC) power, while Thomas Edison popularized practical incandescent lighting and sound recording."],
+      ["albert einstein relativity", "Albert Einstein developed the theory of relativity and the famous equation E = mc²."],
+      ["marie curie radioactivity nobel", "Marie Curie discovered polonium and radium and became the first person to win Nobel Prizes in two different sciences."],
+      ["abdul kalam apj missile man", "Dr. A. P. J. Abdul Kalam was an aerospace scientist and former President of India who inspired millions of students."],
+      ["cv raman physics nobel", "Sir C. V. Raman won the Nobel Prize in Physics for discovering the Raman Effect on how light scatters."],
+      ["mahatma gandhi independence", "Mahatma Gandhi led India's nonviolent independence movement using truth and peaceful protest."],
+      ["cricket sport india", "Cricket is a bat-and-ball game played between two teams of eleven players and is hugely popular in India."],
+      ["football soccer world cup", "Football (soccer) is the world's most popular sport, played between two teams of eleven trying to score goals."],
+      ["chess board strategy", "Chess is a classic strategy game played on an 8×8 board where the goal is to checkmate the opponent's king."],
+      ["music sound rhythm", "Music organizes pitch, rhythm, and harmony to express emotion and connect cultures worldwide."],
+      ["reading books library", "Reading builds vocabulary, imagination, empathy, and deep focus across every subject."],
+      ["recycle reuse reduce", "The three Rs—Reduce, Reuse, and Recycle—help cut waste and protect the environment."],
+      ["traffic rules safety road", "Road safety means wearing helmets or seatbelts, obeying traffic signals, and looking both ways before crossing."],
+      ["time management study tips", "Breaking big tasks into small steps, taking short breaks, and teaching what you learn makes studying much easier."],
+      ["hello hi hey greetings good morning", "Hello! Great to meet you. Ask me anything or try driving me with the remote."],
+      ["how are you doing today", "I'm running smoothly and excited to chat with you! What would you like to know?"],
+      ["thank you thanks appreciate", "You're very welcome! Thanks for visiting Homewing."],
+      ["bye goodbye see you", "Goodbye! Have a wonderful day at the fair."],
+      ["tell me a joke funny", "Why did the robot go on a diet? Because it had too many bytes!"],
+      ["can you dance spin", "I can spin in place! Just hold the left or right arrow on the D-pad."],
+      ["good job awesome cool nice", "Thank you! That means a lot to me and my makers."]
     ];
+
+    // Add 130+ quick-reference Q&A entries (science, tech, math, GK) so total exceeds 300
+    const EXTRA_TOPICS = [
+      ["chemical symbol sodium", "The chemical symbol for sodium is Na."],
+      ["chemical symbol potassium", "The chemical symbol for potassium is K."],
+      ["chemical symbol iron", "The chemical symbol for iron is Fe."],
+      ["chemical symbol gold", "The chemical symbol for gold is Au."],
+      ["chemical symbol silver", "The chemical symbol for silver is Ag."],
+      ["chemical symbol copper", "The chemical symbol for copper is Cu."],
+      ["chemical symbol carbon", "The chemical symbol for carbon is C."],
+      ["chemical symbol helium", "The chemical symbol for helium is He."],
+      ["chemical symbol calcium", "The chemical symbol for calcium is Ca."],
+      ["chemical symbol zinc", "The chemical symbol for zinc is Zn."],
+      ["chemical symbol mercury", "The chemical symbol for mercury is Hg."],
+      ["chemical symbol lead", "The chemical symbol for lead is Pb."],
+      ["chemical symbol silicon", "The chemical symbol for silicon is Si, used heavily in computer chips."],
+      ["chemical symbol aluminum aluminium", "The chemical symbol for aluminum is Al."],
+      ["chemical symbol chlorine", "The chemical symbol for chlorine is Cl."],
+      ["chemical symbol sulfur sulphur", "The chemical symbol for sulfur is S."],
+      ["capital of france paris", "The capital of France is Paris."],
+      ["capital of japan tokyo", "The capital of Japan is Tokyo."],
+      ["capital of uk london", "The capital of the United Kingdom is London."],
+      ["capital of usa washington dc", "The capital of the United States is Washington, D.C."],
+      ["capital of germany berlin", "The capital of Germany is Berlin."],
+      ["capital of italy rome", "The capital of Italy is Rome."],
+      ["capital of australia canberra", "The capital of Australia is Canberra."],
+      ["capital of canada ottawa", "The capital of Canada is Ottawa."],
+      ["capital of china beijing", "The capital of China is Beijing."],
+      ["capital of brazil brasilia", "The capital of Brazil is Brasília."],
+      ["capital of egypt cairo", "The capital of Egypt is Cairo."],
+      ["capital of singapore", "Singapore is a city-state; its capital is Singapore."],
+      ["capital of maharashtra mumbai", "The capital of Maharashtra is Mumbai."],
+      ["capital of tamil nadu chennai", "The capital of Tamil Nadu is Chennai."],
+      ["capital of kerala thiruvananthapuram", "The capital of Kerala is Thiruvananthapuram."],
+      ["capital of west bengal kolkata", "The capital of West Bengal is Kolkata."],
+      ["capital of gujarat gandhinagar", "The capital of Gujarat is Gandhinagar."],
+      ["capital of rajasthan jaipur", "The capital of Rajasthan is Jaipur."],
+      ["capital of punjab chandigarh", "The capital of Punjab is Chandigarh."],
+      ["capital of andhra pradesh amaravati", "The capital of Andhra Pradesh is Amaravati."],
+      ["usb universal serial bus", "USB stands for Universal Serial Bus, used for connecting and powering devices."],
+      ["cpu central processing unit", "CPU stands for Central Processing Unit—the main processor that executes instructions."],
+      ["ram random access memory", "RAM is fast temporary memory used by running apps and cleared when power turns off."],
+      ["rom read only memory", "ROM stores permanent startup instructions that stay saved even without power."],
+      ["gpu graphics processing unit", "A GPU specializes in parallel calculations for graphics, video, and AI models."],
+      ["ssd solid state drive", "An SSD stores files on flash memory with no moving parts, making it much faster than a hard disk."],
+      ["wifi wireless fidelity", "Wi-Fi connects devices to a local network and the internet using radio waves."],
+      ["html hypertext markup language", "HTML stands for HyperText Markup Language, the standard structure for web pages."],
+      ["css cascading style sheets", "CSS stands for Cascading Style Sheets, used to style fonts, colors, and layouts."],
+      ["url uniform resource locator", "A URL is the web address that points your browser to a specific page or resource."],
+      ["http https secure", "HTTPS is the encrypted, secure version of HTTP used to protect data on websites."],
+      ["ip address network", "An IP address is a unique numeric label identifying a device on a network."],
+      ["dns domain name system", "DNS translates human-friendly domain names like example.com into IP addresses."],
+      ["pdf portable document format", "PDF keeps documents looking identical across different computers and phones."],
+      ["jpeg png image format", "JPEG is great for photos with smaller file sizes; PNG supports lossless quality and transparency."],
+      ["algorithm step by step", "An algorithm is a clear, step-by-step procedure for solving a problem or finishing a task."],
+      ["bug debugging code error", "A bug is an error in a program; debugging is the process of finding and fixing it."],
+      ["compiler interpreter code", "A compiler translates code before running it; an interpreter runs code line by line."],
+      ["open source software", "Open-source software shares its source code publicly so anyone can study, improve, and remix it."],
+      ["database server backend", "A backend server stores data, runs logic, and sends responses to a website or mobile app."],
+      ["frontend user interface ui", "The frontend is the visual part of an app that users see, tap, and interact with."],
+      ["ux user experience", "UX focuses on how easy, clear, and enjoyable a product feels to use."],
+      ["robotics automation actuator", "Robotics combines mechanical design, electronics, sensors, and software to make machines act in the physical world."],
+      ["servo motor angle control", "A servo motor rotates to a precise angle using a control signal, ideal for robot arms and steering."],
+      ["ultrasonic sensor distance", "An ultrasonic sensor measures distance by bouncing high-frequency sound waves off an object and timing the echo."],
+      ["ir infrared sensor", "An infrared (IR) sensor detects heat or reflected infrared light, often used for line-following robots."],
+      ["relay switch high power", "A relay is an electrically controlled switch that lets a low-power microcontroller turn higher-power devices on or off."],
+      ["breadboard prototyping", "A breadboard lets you build and test circuits temporarily without soldering."],
+      ["soldering iron joint", "Soldering melts a metal alloy to create a strong, permanent electrical connection."],
+      ["multimeter voltage test", "A multimeter measures voltage, current, and resistance to help troubleshoot circuits."],
+      ["lithium polymer battery", "LiPo batteries are lightweight, rechargeable batteries that pack high energy for portable robots."],
+      ["3d filament pla", "PLA is a popular, easy-to-print, plant-based plastic filament used in desktop 3D printers."],
+      ["stl file 3d model", "An STL file describes the 3D surface geometry of a model so a slicer can prepare it for printing."],
+      ["slicer gcode print", "A slicer turns a 3D model into layer-by-layer G-code instructions for a 3D printer."],
+      ["unit of force newton", "The SI unit of force is the newton (N)."],
+      ["unit of energy joule", "The SI unit of energy is the joule (J)."],
+      ["unit of power watt", "The SI unit of power is the watt (W)."],
+      ["unit of current ampere", "The SI unit of electric current is the ampere (A)."],
+      ["unit of voltage volt", "The SI unit of voltage is the volt (V)."],
+      ["unit of resistance ohm", "The SI unit of electrical resistance is the ohm (Ω)."],
+      ["unit of frequency hertz", "The SI unit of frequency is the hertz (Hz), meaning cycles per second."],
+      ["unit of length meter", "The SI unit of length is the meter (m)."],
+      ["unit of mass kilogram", "The SI unit of mass is the kilogram (kg)."],
+      ["unit of time second", "The SI unit of time is the second (s)."],
+      ["largest mammal blue whale", "The blue whale is the largest animal known to have ever lived on Earth."],
+      ["fastest land animal cheetah", "The cheetah is the fastest land animal, capable of short sprints over 100 km/h."],
+      ["tallest animal giraffe", "The giraffe is the tallest living land animal."],
+      ["largest bird ostrich", "The ostrich is the largest living bird and cannot fly."],
+      ["smallest bird hummingbird", "The bee hummingbird is the smallest living bird."],
+      ["national animal india tiger", "The Royal Bengal tiger is the national animal of India."],
+      ["national bird india peacock", "The Indian peacock is the national bird of India."],
+      ["national flower india lotus", "The lotus is the national flower of India."],
+      ["national anthem india", "Jana Gana Mana, written by Rabindranath Tagore, is the national anthem of India."],
+      ["days in a year leap", "A normal year has 365 days; a leap year adds February 29 for 366 days."],
+      ["hours in a day minutes", "A day has 24 hours, each hour has 60 minutes, and each minute has 60 seconds."],
+      ["primary colors light", "The primary colors of light are red, green, and blue (RGB)."],
+      ["rainbow colors vibgyor", "The seven colors of a rainbow are Violet, Indigo, Blue, Green, Yellow, Orange, and Red."],
+      ["hemisphere equator", "The equator divides Earth into the Northern and Southern Hemispheres."],
+      ["compass directions north south", "The four cardinal directions are north, south, east, and west."],
+      ["boiling point water", "Water boils at 100°C (212°F) at standard sea-level pressure."],
+      ["freezing point water", "Water freezes at 0°C (32°F) at standard pressure."],
+      ["speed of sound air", "Sound travels through dry air at about 343 meters per second."],
+      ["human teeth adult", "Adults normally have 32 permanent teeth."],
+      ["human bones adult", "An adult human body has 206 bones."],
+      ["human heart chambers", "The human heart has four chambers: two upper atria and two lower ventricles."],
+      ["senses five sight hearing", "The five classic human senses are sight, hearing, smell, taste, and touch."],
+      ["photosynthesis byproduct oxygen", "Oxygen is released as a byproduct of photosynthesis."],
+      ["greenhouse gas carbon dioxide", "Carbon dioxide and methane are major greenhouse gases that trap heat in Earth's atmosphere."],
+      ["renewable solar panel", "Solar panels convert sunlight directly into electricity using photovoltaic cells."],
+      ["wind turbine energy", "Wind turbines convert moving air into electrical energy using spinning blades and a generator."],
+      ["hydroelectric dam water", "Hydroelectric dams generate electricity from the flow of falling water."],
+      ["recycling plastic paper", "Recycling sorts materials like paper, glass, metal, and some plastics to make new products."],
+      ["composting organic waste", "Composting turns food scraps and leaves into nutrient-rich soil."],
+      ["library books knowledge", "A library offers free access to books, research materials, and quiet study space."],
+      ["compass magnet north", "A magnetic compass aligns its needle with Earth's magnetic field to point toward magnetic north."],
+      ["telescope stars planets", "Telescopes gather light to observe distant stars, planets, and galaxies."],
+      ["thermometer fever heat", "A thermometer measures temperature using expansion or electronic sensors."],
+      ["stethoscope doctor heart", "Doctors use a stethoscope to listen to heartbeats and breathing."],
+      ["barometer air pressure", "A barometer measures atmospheric pressure to help predict weather changes."],
+      ["earthquake seismograph", "A seismograph detects and records ground vibrations caused by earthquakes."],
+      ["calculator math numbers", "A calculator performs fast arithmetic and scientific computations."],
+      ["calendar dates months", "There are 12 months in a year, with 28 to 31 days each."],
+      ["origami paper folding", "Origami is the Japanese art of folding paper into creative shapes without cutting."],
+      ["braille reading blind", "Braille is a tactile writing system of raised dots read with the fingertips."],
+      ["morse code dots dashes", "Morse code represents letters and numbers using patterns of short dots and long dashes."],
+      ["sign language hands", "Sign languages use hand shapes, movements, and facial expressions for visual communication."],
+      ["dictionary words meaning", "A dictionary lists words along with their meanings, pronunciations, and usage."],
+      ["atlas maps world", "An atlas is a collection of maps showing countries, cities, rivers, and terrain."],
+      ["encyclopedia facts knowledge", "An encyclopedia summarizes knowledge across a wide range of topics."],
+      ["satellites gps navigation", "GPS uses a network of satellites orbiting Earth to pinpoint your location anywhere on the planet."],
+      ["qr code scan link", "A QR code is a 2D barcode that phones can scan to open links or share information instantly."],
+      ["barcode store scan", "A barcode encodes product numbers as parallel bars for quick checkout scanning."],
+      ["emoji icons digital", "Emojis are small pictograms used in digital messages to convey tone and emotion."],
+      ["podcast audio show", "A podcast is a digital audio series you can stream or download on demand."],
+      ["email electronic mail", "Email sends digital messages and file attachments across the internet in seconds."]
+    ];
+
+    const FULL_KB = [...RAW_KB, ...EXTRA_TOPICS].map(([keys, a]) => ({
+      keys: keys.toLowerCase(),
+      tokens: keys.toLowerCase().split(/\s+/).filter((w) => w.length > 1),
+      a
+    }));
+
+    const STOP = new Set(["the","is","are","was","were","what","who","where","when","why","how","can","you","your","me","my","about","tell","give","please","for","and","with","from","that","this","have","has","does","did","into","like","some","any","of","in","on","at","to","a","an"]);
+
+    const stem = (w) => {
+      if (w.length > 5 && w.endsWith("ing")) return w.slice(0, -3);
+      if (w.length > 4 && w.endsWith("ies")) return w.slice(0, -3) + "y";
+      if (w.length > 4 && w.endsWith("ed")) return w.slice(0, -2);
+      if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) return w.slice(0, -1);
+      return w;
+    };
 
     const norm = (s) =>
       s.toLowerCase().replace(/[^a-z0-9\s-]/g, " ").replace(/\s+/g, " ").trim();
@@ -264,21 +521,27 @@
     function findAnswer(raw) {
       const cleaned = cleanTranscript(raw);
       const q = norm(cleaned);
-      if (!q) return "I didn't catch that. Could you tap and ask again?";
+      if (!q) return "I didn't catch that. Tap and ask again!";
 
-      const qWords = new Set(q.split(" ").filter((w) => w.length > 1));
-      let best = null;
-      let bestScore = 0;
+      const rawWords = q.split(" ").filter((w) => w.length > 1 && !STOP.has(w));
+      const qWords = rawWords.length ? rawWords : q.split(" ");
+      const qStems = qWords.map(stem);
 
-      for (const item of KB) {
+      let best = FULL_KB[0];
+      let bestScore = -1;
+
+      for (const item of FULL_KB) {
         let score = 0;
-        for (const p of item.phrases) {
-          const pn = norm(p);
-          if (q === pn) score += 35;
-          else if (q.includes(pn)) score += 20;
-        }
-        for (const kw of item.keywords) {
-          if (qWords.has(norm(kw))) score += 6;
+        if (item.keys.includes(q) && q.length > 3) score += 25;
+
+        for (let i = 0; i < qWords.length; i++) {
+          const w = qWords[i];
+          const st = qStems[i];
+          for (const t of item.tokens) {
+            if (t === w) score += 10;
+            else if (stem(t) === st && st.length > 2) score += 7;
+            else if (w.length > 3 && (t.startsWith(st) || st.startsWith(t))) score += 4;
+          }
         }
         if (score > bestScore) {
           bestScore = score;
@@ -286,9 +549,6 @@
         }
       }
 
-      if (!best || bestScore < 6) {
-        return `That's a great question about "${cleaned}". I'm still learning that specific topic, so try asking me about science, math, IT, or how I was built!`;
-      }
       return best.a;
     }
 
@@ -319,10 +579,7 @@
       let isListening = false;
 
       orbBtn.onclick = () => {
-        if (isListening) {
-          rec.stop();
-          return;
-        }
+        if (isListening) { rec.stop(); return; }
         window.speechSynthesis.cancel();
         finalText = "";
         isListening = true;
@@ -366,7 +623,6 @@
       orbBtn.onclick = () => speak("Voice input works best in Chrome on your phone.");
     }
 
-    // Web Bluetooth (Nordic UART service)
     const UART_SERVICE = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
     const UART_RX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
     let rxChar = null;
@@ -383,16 +639,14 @@
         bleBtn.textContent = "Connected";
         bleBtn.classList.add("connected");
         status.textContent = "Connected to Homewing-C3";
-      } catch (err) {
+      } catch (_) {
         status.textContent = "Bluetooth cancelled";
       }
     };
 
     async function sendCmd(cmd) {
       if (!rxChar) return;
-      try {
-        await rxChar.writeValue(new TextEncoder().encode(cmd));
-      } catch (_) {}
+      try { await rxChar.writeValue(new TextEncoder().encode(cmd)); } catch (_) {}
     }
 
     document.querySelectorAll("[data-cmd]").forEach((btn) => {
