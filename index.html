@@ -135,7 +135,7 @@
       <button id="sendBtn">Ask</button>
     </div>
 
-    <div class="reply" id="replyBox">Hi! I'm Homewing. Tap the orb or type any question.</div>
+    <div class="reply" id="replyBox">Hi! I'm Homewing. Ask me anything you want!</div>
 
     <div class="dpad">
       <div></div><button data-cmd="F" aria-label="Forward">&#9650;</button><div></div>
@@ -167,6 +167,8 @@
       { q: "What is Fablab by Cognospace?", a: "Fablab by Cognospace is a hands-on makerspace where students learn 3D printing, electronics, and coding by building real projects.", anchors: ["cognospace", "fablab"] },
       { q: "Who made you or where were you built?", a: "I was designed, 3D printed, and programmed by three 9th-grade students at Fablab by Cognospace.", anchors: ["made", "built", "who", "fablab", "cognospace"] },
       { q: "Who are you or what is Homewing?", a: "I am Homewing, a compact AI companion robot built for science fair demos, voice Q&A, and Bluetooth driving.", anchors: ["homewing", "who", "what"] },
+      { q: "Can I ask you anything I want?", a: "Yes! Ask me anything—about how I was built, science, math, history, or general knowledge, and I will answer right away.", anchors: ["ask", "anything", "want"] },
+      { q: "Hello hi hey how are you?", a: "Hello! I am Homewing, doing great and ready for your science fair questions!", anchors: ["hello", "hi", "hey", "how are you"] },
       { q: "Why did you use a DRV8833 motor driver?", a: "The DRV8833 dual H-bridge driver safely controls the speed and direction of both N20 wheel motors in a tiny footprint.", anchors: ["drv8833", "driver", "motor"] },
       { q: "What does the ESP32-C3 Super Mini do?", a: "The ESP32-C3 Super Mini is my brain—it receives Bluetooth commands from this phone to control my motors and OLED screen.", anchors: ["esp32-c3", "c3", "microcontroller", "brain"] },
       { q: "Why do you share a common ground?", a: "Connecting all ground wires together creates a shared zero-volt reference so motor noise does not reset the microcontroller.", anchors: ["ground", "common"] },
@@ -174,7 +176,7 @@
       { q: "What type of motors do you use?", a: "I use two N20 micro metal gear motors that convert high motor speed into strong wheel torque for smooth driving.", anchors: ["n20", "motors", "wheels"] },
       { q: "How do you turn left and right?", a: "I use differential steering, spinning one wheel forward while reversing or stopping the other wheel to turn smoothly.", anchors: ["turn", "left", "right", "steering"] },
       { q: "What is on your screen?", a: "My 1.3-inch OLED display shows expressive animated eyes and live status feedback while I listen and move.", anchors: ["oled", "screen", "display", "eyes"] },
-      { q: "How do you understand my voice?", a: "Your phone converts your speech into text, checks local knowledge or live encyclopedia summaries, and speaks back clearly.", anchors: ["voice", "understand", "speech", "talk"] },
+      { q: "How do you understand my voice?", a: "Your phone converts your speech into text, searches knowledge sources in milliseconds, and speaks back clearly.", anchors: ["voice", "understand", "speech", "talk"] },
       { q: "How does your battery system work?", a: "A rechargeable LiPo battery connects through a boost and charging module to deliver steady 5-volt power to my electronics.", anchors: ["battery", "lipo", "power", "boost"] },
       { q: "What is the Pythagoras theorem?", a: "In a right-angled triangle, the square of the hypotenuse equals the sum of the squares of the other two sides.", anchors: ["pythagoras", "hypotenuse", "triangle"] },
       { q: "Why should people finish a full course of antibiotics?", a: "Stopping antibiotics early lets stronger bacteria survive and adapt, creating dangerous antibiotic-resistant infections.", anchors: ["antibiotics", "bacteria", "infection"] },
@@ -195,7 +197,7 @@
       { q: "What is a black hole?", a: "A black hole is a region in space where gravity is so intense that nothing, not even light, can escape from inside it.", anchors: ["black", "hole", "space"] }
     ];
 
-    const STOP = new Set(["the","is","are","was","were","what","who","where","when","why","how","can","you","your","me","my","about","tell","give","please","for","and","with","from","that","this","have","has","does","did","into","like","some","any","of","in","on","at","to","a","an","do","it","explain","define"]);
+    const STOP = new Set(["the","is","are","was","were","what","who","where","when","why","how","can","you","your","me","my","about","tell","give","please","for","and","with","from","that","this","have","has","does","did","into","like","some","any","of","in","on","at","to","a","an","do","it","explain","define","meaning","definition"]);
     const norm = (s) => s.toLowerCase().replace(/[^a-z0-9\s-]/g, " ").replace(/\s+/g, " ").trim();
     const cleanTranscript = (raw) => STT_FIXES.reduce((acc, pair) => acc.replace(pair[0], pair[1]), raw).trim();
     const tokensOf = (s) => norm(s).split(" ").filter((w) => w.length > 1 && !STOP.has(w));
@@ -266,28 +268,62 @@
       return { best, score: bestScore };
     }
 
-    async function fetchWikiAnswer(cleaned) {
-      const keywords = tokensOf(cleaned).join(" ");
-      if (!keywords) return null;
+    function firstCleanSentence(text) {
+      if (!text) return null;
+      const cleanText = text.replace(/<[^>]*>/g, "").replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
+      const sentences = cleanText.split(/(?<=[.!?])\s+/);
+      return sentences[0] || cleanText;
+    }
+
+    // Multi-source open knowledge lookup (Wikipedia Search + DuckDuckGo Instant Answer + Wiktionary)
+    async function fetchOpenAnswer(cleaned) {
+      const keywords = tokensOf(cleaned).join(" ") || cleaned;
+
+      // 1. DuckDuckGo Instant Answer API (handles full natural questions directly, CORS-friendly)
       try {
-        const searchUrl = "https://en.wikipedia.org/w/api.php?action=opensearch&search=" + encodeURIComponent(keywords) + "&limit=1&namespace=0&format=json&origin=*";
-        const sRes = await fetch(searchUrl);
-        const sData = await sRes.json();
-        const title = Array.isArray(sData) && Array.isArray(sData[1]) ? sData[1][0] : null;
-        if (!title) return null;
+        const ddgUrl = "https://api.duckduckgo.com/?q=" + encodeURIComponent(cleaned) + "&format=json&no_html=1&skip_disambig=1";
+        const dRes = await fetch(ddgUrl);
+        if (dRes.ok) {
+          const dData = await dRes.json();
+          const rawDdg = dData.AbstractText || dData.Answer || dData.Definition;
+          const shortDdg = firstCleanSentence(rawDdg);
+          if (shortDdg && shortDdg.length > 10) return shortDdg;
+        }
+      } catch (_) {}
 
-        const sumUrl = "https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title);
-        const sumRes = await fetch(sumUrl);
-        if (!sumRes.ok) return null;
-        const sumData = await sumRes.json();
-        if (!sumData.extract) return null;
+      // 2. Wikipedia Full-Text Search API (finds the best matching article even for long full sentences)
+      try {
+        const wikiSearchUrl = "https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(keywords) + "&srlimit=1&format=json&origin=*";
+        const sRes = await fetch(wikiSearchUrl);
+        if (sRes.ok) {
+          const sData = await sRes.json();
+          const hit = sData && sData.query && sData.query.search && sData.query.search[0];
+          if (hit && hit.title) {
+            const sumUrl = "https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(hit.title);
+            const sumRes = await fetch(sumUrl);
+            if (sumRes.ok) {
+              const sumData = await sumRes.json();
+              const shortWiki = firstCleanSentence(sumData.extract);
+              if (shortWiki && shortWiki.length > 10) return shortWiki;
+            }
+          }
+        }
+      } catch (_) {}
 
-        const cleanText = sumData.extract.replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
-        const sentences = cleanText.split(/(?<=[.!?])\s+/);
-        return sentences[0] || cleanText;
-      } catch (_) {
-        return null;
-      }
+      // 3. Free Dictionary API for single-word definitions
+      try {
+        const singleWord = keywords.split(" ")[0];
+        if (singleWord) {
+          const dictRes = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(singleWord));
+          if (dictRes.ok) {
+            const dictData = await dictRes.json();
+            const def = dictData && dictData[0] && dictData[0].meanings && dictData[0].meanings[0] && dictData[0].meanings[0].definitions[0].definition;
+            if (def) return firstCleanSentence(def);
+          }
+        }
+      } catch (_) {}
+
+      return null;
     }
 
     async function resolveQuestion(candidates) {
@@ -313,10 +349,10 @@
       }
 
       replyBox.textContent = "Thinking...";
-      const wikiAns = await fetchWikiAnswer(chosenText);
-      if (wikiAns) return wikiAns;
+      const openAns = await fetchOpenAnswer(chosenText);
+      if (openAns) return openAns;
 
-      return 'I heard "' + chosenText + '". Try asking with one or two clear keywords!';
+      return "That is an interesting question about " + chosenText + "! Ask me another science or robotics question anytime.";
     }
 
     const replyBox = document.getElementById("replyBox");
