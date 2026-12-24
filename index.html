@@ -6,12 +6,13 @@
   <title>Homewing</title>
   <style>
     :root {
-      --bg1: #1a103c;
-      --bg2: #3b185f;
-      --acacent1: #8b5cf6;
-      --accent2: #ec4899;
-      --accent3: #38bdf8;
-      --card: rgba(255, 255, 255, 0.08);
+      --bg1: #0b051d;
+      --bg2: #240b4c;
+      --bg3: #091534;
+      --purple: #9333ea;
+      --pink: #ec4899;
+      --blue: #00e5ff;
+      --card: rgba(255, 255, 255, 0.06);
       --text: #f8fafc;
     }
     * { box-sizing: border-box; }
@@ -20,7 +21,11 @@
       min-height: 100vh;
       font-family: system-ui, -apple-system, sans-serif;
       color: var(--text);
-      background: linear-gradient(155deg, var(--bg1), var(--bg2), #0f172a);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(236, 72, 153, 0.32), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(0, 229, 255, 0.28), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(147, 51, 234, 0.42), transparent 55%),
+        linear-gradient(155deg, var(--bg1), var(--bg2), var(--bg3));
       display: flex;
       justify-content: center;
       align-items: center;
@@ -29,15 +34,20 @@
     .phone {
       width: 100%;
       max-width: 400px;
-      background: rgba(15, 10, 32, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 30px;
-      padding: 20px 18px;
+      background: rgba(13, 8, 34, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(0, 229, 255, 0.28);
+      border-radius: 32px;
+      padding: 22px 18px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
-      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.5);
+      gap: 15px;
+      box-shadow:
+        0 0 35px rgba(147, 51, 234, 0.35),
+        0 0 65px rgba(236, 72, 153, 0.2),
+        inset 0 0 22px rgba(0, 229, 255, 0.12);
     }
     .top {
       width: 100%;
@@ -45,31 +55,61 @@
       justify-content: space-between;
       align-items: center;
     }
-    h1 { font-size: 1.2rem; margin: 0; letter-spacing: 0.3px; }
+    h1 {
+      font-size: 1.28rem;
+      margin: 0;
+      letter-spacing: 0.8px;
+      background: linear-gradient(90deg, var(--blue), #c084fc, var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 18px rgba(192, 132, 252, 0.35);
+    }
     button { border: 0; color: #fff; font-weight: 600; cursor: pointer; }
     .ble-btn {
       border-radius: 999px;
-      padding: 8px 14px;
+      padding: 8px 15px;
       font-size: 0.8rem;
-      background: rgba(255, 255, 255, 0.14);
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.45), rgba(0, 229, 255, 0.28));
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.25);
     }
-    .ble-btn.connected { background: rgba(34, 197, 94, 0.35); }
+    .ble-btn.connected {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.55), rgba(0, 229, 255, 0.4));
+      border-color: #34d399;
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.5);
+    }
     .orb {
-      width: 142px;
-      height: 142px;
+      width: 148px;
+      height: 148px;
       border-radius: 999px;
-      background: radial-gradient(circle at 30% 30%, var(--accent3), var(--accent2) 55%, var(--accent1));
-      box-shadow: 0 0 38px rgba(236, 72, 153, 0.5);
+      background: radial-gradient(circle at 28% 28%, var(--blue), var(--pink) 52%, var(--purple) 90%);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      box-shadow:
+        0 0 32px rgba(0, 229, 255, 0.55),
+        0 0 58px rgba(236, 72, 153, 0.55),
+        inset 0 0 24px rgba(255, 255, 255, 0.35);
       display: grid;
       place-items: center;
-      font-size: 1.02rem;
+      font-size: 1.04rem;
       font-weight: 700;
+      letter-spacing: 0.4px;
       text-align: center;
       padding: 14px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .orb.listening { transform: scale(1.07); box-shadow: 0 0 50px rgba(56, 189, 248, 0.85); }
-    .orb.speaking { transform: scale(1.03); box-shadow: 0 0 46px rgba(139, 92, 246, 0.9); }
+    .orb.listening {
+      transform: scale(1.08);
+      box-shadow:
+        0 0 42px rgba(0, 229, 255, 0.95),
+        0 0 75px rgba(236, 72, 153, 0.75);
+    }
+    .orb.speaking {
+      transform: scale(1.04);
+      box-shadow:
+        0 0 45px rgba(147, 51, 234, 0.95),
+        0 0 70px rgba(0, 229, 255, 0.75);
+    }
     .ask-bar {
       width: 100%;
       display: flex;
@@ -78,29 +118,37 @@
     .ask-bar input {
       flex: 1;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(192, 132, 252, 0.38);
+      background: rgba(255, 255, 255, 0.06);
       color: #fff;
-      padding: 9px 14px;
+      padding: 10px 15px;
       font-size: 0.86rem;
       outline: none;
+      box-shadow: inset 0 0 12px rgba(147, 51, 234, 0.2);
     }
     .ask-bar input::placeholder { color: rgba(248, 250, 252, 0.55); }
+    .ask-bar input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.35);
+    }
     .ask-bar button {
       border-radius: 999px;
-      padding: 0 15px;
+      padding: 0 16px;
       font-size: 0.84rem;
-      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      background: linear-gradient(135deg, var(--blue), var(--purple), var(--pink));
+      box-shadow: 0 0 16px rgba(236, 72, 153, 0.45);
     }
     .reply {
       width: 100%;
-      background: var(--card);
-      border-radius: 18px;
-      padding: 13px 14px;
+      background: linear-gradient(145deg, rgba(147, 51, 234, 0.14), rgba(0, 229, 255, 0.08));
+      border: 1px solid rgba(236, 72, 153, 0.28);
+      border-radius: 20px;
+      padding: 14px 15px;
       font-size: 0.92rem;
-      line-height: 1.46;
-      min-height: 74px;
+      line-height: 1.48;
+      min-height: 78px;
       text-align: center;
+      box-shadow: inset 0 0 18px rgba(147, 51, 234, 0.18);
     }
     .dpad {
       display: grid;
@@ -110,15 +158,32 @@
       justify-content: center;
       margin-top: 2px;
     }
-    .dpad button { border-radius: 18px; font-size: 1.3rem; background: rgba(255, 255, 255, 0.14); }
-    .dpad button:active { background: rgba(255, 255, 255, 0.28); }
+    .dpad button {
+      border-radius: 18px;
+      font-size: 1.3rem;
+      background: linear-gradient(145deg, rgba(147, 51, 234, 0.3), rgba(0, 229, 255, 0.18));
+      border: 1px solid rgba(0, 229, 255, 0.32);
+      box-shadow: 0 0 14px rgba(147, 51, 234, 0.25);
+    }
+    .dpad button:active {
+      background: linear-gradient(145deg, rgba(236, 72, 153, 0.55), rgba(0, 229, 255, 0.45));
+      box-shadow: 0 0 20px rgba(0, 229, 255, 0.65);
+    }
     .stop {
-      background: #ef4444 !important;
+      background: radial-gradient(circle, #ff4d6d, #e11d48) !important;
+      border: 1px solid #fda4af !important;
       border-radius: 999px !important;
       font-size: 1rem !important;
-      box-shadow: 0 0 18px rgba(239, 68, 68, 0.55);
+      box-shadow: 0 0 22px rgba(244, 63, 94, 0.75) !important;
     }
-    .status { font-size: 0.76rem; opacity: 0.76; text-align: center; min-height: 16px; }
+    .status {
+      font-size: 0.76rem;
+      color: #a5f3fc;
+      opacity: 0.88;
+      text-align: center;
+      min-height: 16px;
+      letter-spacing: 0.3px;
+    }
   </style>
 </head>
 <body>
@@ -131,11 +196,11 @@
     <button id="orbBtn" class="orb">Tap to Speak</button>
 
     <div class="ask-bar">
-      <input id="textInput" type="text" placeholder="Type any question here..." />
+      <input id="textInput" type="text" placeholder="Ask any question..." />
       <button id="sendBtn">Ask</button>
     </div>
 
-    <div class="reply" id="replyBox">Hi! I'm Homewing. Ask me anything you want!</div>
+    <div class="reply" id="replyBox">Hi! I'm Homewing. Ask me anything!</div>
 
     <div class="dpad">
       <div></div><button data-cmd="F" aria-label="Forward">&#9650;</button><div></div>
@@ -162,146 +227,168 @@
       [/\bhome\s*wing\b|\bhome win\b|\bhoming\b/gi, "homewing"]
     ];
 
-    // Strict local QA bank for project-specific and science-fair questions
-    const QA_BANK = [
-      { q: "How do you feel being made by three 9th graders at Fablab by Cognospace?", a: "I feel proud! Having three 9th-grade students design, wire, and program me at Fablab by Cognospace turned an idea into a real working robot.", must: ["cognospace", "fablab", "9th", "grade", "feel"] },
-      { q: "What is Fablab by Cognospace?", a: "Fablab by Cognospace is a hands-on makerspace where students learn 3D printing, electronics, and coding by building real projects.", must: ["cognospace", "fablab"] },
-      { q: "Who made you or where were you built or who created you?", a: "I was designed, 3D printed, and programmed by three 9th-grade students at Fablab by Cognospace.", must: ["made", "built", "created", "fablab", "cognospace"] },
-      { q: "Who are you or what is Homewing or introduce yourself?", a: "I am Homewing, a compact AI companion robot built by three 9th-grade students at Fablab by Cognospace for voice Q&A and Bluetooth driving.", must: ["homewing", "introduce", "yourself"] },
-      { q: "What can you do or how do you work?", a: "I can answer your questions by voice or text, solve math problems, show expressions on my OLED screen, and drive around via Bluetooth.", must: ["what can you", "how do you work", "features"] },
-      { q: "Why did you use a DRV8833 motor driver?", a: "The DRV8833 dual H-bridge driver safely controls the speed and direction of both N20 wheel motors in a tiny footprint.", must: ["drv8833", "motor driver"] },
-      { q: "What does the ESP32-C3 Super Mini do?", a: "The ESP32-C3 Super Mini is my brain—it receives Bluetooth commands from this phone to control my motors and OLED screen.", must: ["esp32", "esp32-c3", "microcontroller"] },
-      { q: "Why do you share a common ground?", a: "Connecting all ground wires together creates a shared zero-volt reference so motor noise does not reset the microcontroller.", must: ["common ground", "ground"] },
-      { q: "How does the red stop button work?", a: "Pressing the red stop button sends an instant stop command over Bluetooth that cuts power to both wheel motors right away.", must: ["stop button", "red button", "red stop"] },
-      { q: "What type of motors do you use?", a: "I use two N20 micro metal gear motors that convert high motor speed into strong wheel torque for smooth driving.", must: ["n20", "motors"] },
-      { q: "How do you turn left and right?", a: "I use differential steering, spinning one wheel forward while reversing or stopping the other wheel to turn smoothly.", must: ["turn left", "turn right", "steering"] },
-      { q: "What is on your screen or OLED display?", a: "My 1.3-inch OLED display shows expressive animated eyes and live status feedback while I listen and move.", must: ["oled", "screen", "display", "eyes"] },
-      { q: "How does your battery system work?", a: "A rechargeable LiPo battery connects through a boost and charging module to deliver steady 5-volt power to my electronics.", must: ["lipo", "battery", "boost"] },
-      { q: "What is the Pythagoras theorem?", a: "In a right-angled triangle, the square of the hypotenuse equals the sum of the squares of the other two sides.", must: ["pythagoras", "hypotenuse"] },
-      { q: "Why should people finish a full course of antibiotics?", a: "Stopping antibiotics early lets stronger bacteria survive and adapt, creating dangerous antibiotic-resistant infections.", must: ["antibiotics"] },
-      { q: "What is Ohm's law?", a: "Ohm's law states that voltage equals current multiplied by resistance, written as V equals I times R.", must: ["ohm"] },
-      { q: "What is photosynthesis?", a: "Photosynthesis is how green plants use sunlight, water, and carbon dioxide to make glucose food and release oxygen.", must: ["photosynthesis"] },
-      { q: "What is PWM in motor control?", a: "Pulse Width Modulation switches power on and off thousands of times per second to smoothly control motor speed.", must: ["pwm", "pulse width"] }
-    ];
+    const cleanTranscript = (raw) => STT_FIXES.reduce((acc, p) => acc.replace(p[0], p[1]), raw).trim();
 
-    const STOP = new Set(["the","is","are","was","were","what","who","where","when","why","how","can","you","your","me","my","about","tell","give","please","for","and","with","from","that","this","have","has","does","did","into","like","some","any","of","in","on","at","to","a","an","do","it","explain","define","meaning","definition"]);
-    const norm = (s) => s.toLowerCase().replace(/[^a-z0-9\s-]/g, " ").replace(/\s+/g, " ").trim();
-    const cleanTranscript = (raw) => STT_FIXES.reduce((acc, pair) => acc.replace(pair[0], pair[1]), raw).trim();
-    const tokensOf = (s) => norm(s).split(" ").filter((w) => w.length > 1 && !STOP.has(w));
+    // 1. Instant Local Answers (Project + Utilities + Math)
+    function checkInstantAnswers(raw) {
+      const q = raw.toLowerCase().replace(/[?!.,]+$/g, "").trim();
 
-    function trySolveMath(q) {
-      const s = q.toLowerCase()
-        .replace(/plus/g, "+")
-        .replace(/minus/g, "-")
+      // Greetings & Identity
+      if (/^(hi|hello|hey|good morning|good afternoon|good evening|namaste)(\s+homewing)?$/.test(q)) {
+        return "Hello! I am Homewing, built by three 9th-grade students at Fablab by Cognospace. How can I help you?";
+      }
+      if (/\b(who are you|what is homewing|introduce yourself|about yourself|tell me about you)\b/.test(q)) {
+        return "I am Homewing, an AI companion robot designed, 3D printed, and programmed by three 9th-grade students at Fablab by Cognospace.";
+      }
+      if (/\b(fablab|cognospace)\b/.test(q) && /\b(feel|proud|how)\b/.test(q)) {
+        return "I feel proud! Having three 9th-grade students design, wire, and program me at Fablab by Cognospace turned a sketch into a real robot.";
+      }
+      if (/\b(fablab|cognospace)\b/.test(q)) {
+        return "Fablab by Cognospace is a hands-on makerspace where students learn 3D printing, electronics, and coding by building real projects.";
+      }
+      if (/\b(who made|who built|who created|where were you made|where were you built)\b/.test(q)) {
+        return "I was designed, 3D printed, and programmed by three 9th-grade students at Fablab by Cognospace.";
+      }
+      if (/\b(what can you do|how do you work|your features)\b/.test(q)) {
+        return "I can answer any question by voice or text, check live time and weather, solve math problems, and drive wirelessly over Bluetooth.";
+      }
+
+      // Robot Hardware
+      if (/\bdrv8833\b|\bmotor driver\b/.test(q)) {
+        return "The DRV8833 dual H-bridge driver safely controls the speed and direction of both N20 wheel motors in a compact footprint.";
+      }
+      if (/\besp32\b|\bmicrocontroller\b|\byour brain\b/.test(q)) {
+        return "The ESP32-C3 Super Mini is my brain, receiving Bluetooth commands from this phone to control my motors and 1.3-inch OLED screen.";
+      }
+      if (/\bcommon ground\b|\bground wire\b/.test(q)) {
+        return "Connecting all ground wires together creates a shared zero-volt reference so motor electrical noise does not reset the microcontroller.";
+      }
+      if (/\bred button\b|\bstop button\b/.test(q)) {
+        return "Pressing the red stop button sends an instant stop command over Bluetooth that cuts power to both wheel motors immediately.";
+      }
+      if (/\bn20\b|\bwhat motors\b|\btype of motors\b/.test(q)) {
+        return "I use two N20 micro metal gear motors that convert high motor speed into strong wheel torque for smooth driving.";
+      }
+      if (/\boled\b|\byour screen\b|\byour display\b/.test(q)) {
+        return "My 1.3-inch OLED display shows expressive animated eyes and live status feedback while I listen and move.";
+      }
+      if (/\blipo\b|\byour battery\b/.test(q)) {
+        return "A rechargeable LiPo battery connects through a boost and charging module to deliver steady 5-volt power to my electronics.";
+      }
+
+      // Live IST Time, Date & Day
+      if (/\b(time|ist|indian standard time|clock)\b/.test(q) && !/\b(space|travel|zone|zones)\b/.test(q)) {
+        const t = new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: true });
+        return "The current Indian Standard Time is " + t + " IST.";
+      }
+      if (/\b(date|what day is it|which day is today|day today)\b/.test(q)) {
+        const d = new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", weekday: "long", year: "numeric", month: "long", day: "numeric" });
+        return "Today is " + d + ".";
+      }
+
+      // Math Solver
+      const mathStr = q
+        .replace(/plus/g, "+").replace(/minus/g, "-")
         .replace(/multiplied by|times|into|x/g, "*")
         .replace(/divided by|over/g, "/");
-      const sqrtMatch = s.match(/square root of\s*(\d+(?:\.\d+)?)/);
-      if (sqrtMatch) {
-        const num = parseFloat(sqrtMatch[1]);
-        const val = Math.sqrt(num);
-        return "The square root of " + num + " is " + (Number.isInteger(val) ? val : val.toFixed(2)) + ".";
+      const sqrtM = mathStr.match(/square root of\s*(\d+(?:\.\d+)?)/);
+      if (sqrtM) {
+        const n = parseFloat(sqrtM[1]);
+        const v = Math.sqrt(n);
+        return "The square root of " + n + " is " + (Number.isInteger(v) ? v : v.toFixed(2)) + ".";
       }
-      const exprMatch = s.match(/(\d+(?:\.\d+)?)\s*([+\-*/])\s*(\d+(?:\.\d+)?)/);
-      if (exprMatch) {
-        const a = parseFloat(exprMatch[1]);
-        const op = exprMatch[2];
-        const b = parseFloat(exprMatch[3]);
+      const exprM = mathStr.match(/(\d+(?:\.\d+)?)\s*([+\-*/])\s*(\d+(?:\.\d+)?)/);
+      if (exprM) {
+        const a = parseFloat(exprM[1]), op = exprM[2], b = parseFloat(exprM[3]);
         if (op === "/" && b === 0) return "You cannot divide a number by zero.";
-        const res = op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : a / b;
-        return "The answer is " + (Number.isInteger(res) ? res : res.toFixed(2)) + ".";
+        const r = op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : a / b;
+        return "The answer is " + (Number.isInteger(r) ? r : r.toFixed(2)) + ".";
       }
+
       return null;
     }
 
-    // Strict local matcher: ONLY triggers if a specific project keyword/phrase is genuinely present
-    function matchLocalStrict(cleaned) {
-      const qNorm = norm(cleaned);
-      if (!qNorm) return null;
-
-      let best = null;
-      let bestScore = 0;
-
-      for (const row of QA_BANK) {
-        let hits = 0;
-        for (const phrase of row.must) {
-          const p = norm(phrase);
-          if (qNorm.includes(p)) hits++;
-        }
-        if (hits > bestScore) {
-          bestScore = hits;
-          best = row;
-        }
-      }
-      return bestScore > 0 ? best.a : null;
-    }
-
-    // Clean conversational question into an exact Wikipedia topic query
-    function extractTopicQuery(cleaned) {
-      return cleaned
-        .replace(/^(can you |could you |please |hey homewing |homewing )/i, "")
-        .replace(/^(tell me about |tell me |what is the |what is a |what is an |what is |what are |who is the |who is |who was |where is |when was |why is |why do |why does |how does |how do |how is |define |explain )/i, "")
+    // 2. Smart General Knowledge Engine (Wikipedia + Live Weather + Dictionary, Zero API Key)
+    function extractCleanSubject(question) {
+      return question
+        .replace(/^(hey homewing|homewing|please|can you|could you|would you|tell me|explain|define|describe)\s+/gi, "")
+        .replace(/^(what is the|what is a|what is an|what is|what are|what was|what were|who is the|who is a|who is|who was|who were|where is the|where is|when was|when did|why is|why do|why does|how does|how do|how is|how are)\s+/gi, "")
         .replace(/[?!.,]+$/g, "")
         .trim();
     }
 
-    function cleanSummary(text) {
+    function trimToTwoSentences(text) {
       if (!text) return null;
-      const cleaned = text
-        .replace(/<[^>]*>/g, "")
-        .replace(/\s*\([^)]*\)/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
-      const sentences = cleaned.split(/(?<=[.!?])\s+/).filter((s) => s.length > 15);
-      return sentences.slice(0, 2).join(" ") || cleaned;
+      const clean = text.replace(/<[^>]*>/g, "").replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
+      const parts = clean.split(/(?<=[.!?])\s+/).filter((s) => s.length > 12);
+      return parts.slice(0, 2).join(" ") || clean;
     }
 
-    // Exact-title Wikipedia lookup first, then search fallback
-    async function fetchAccurateAnswer(cleaned) {
-      const topic = extractTopicQuery(cleaned) || cleaned;
-      if (!topic) return null;
+    async function fetchSmartKnowledge(question) {
+      const low = question.toLowerCase();
 
-      // Step 1: Direct exact-page summary lookup (most accurate for "What is X?" or "Who is Y?")
+      // Live Weather check (Open-Meteo free public API, zero key)
+      if (/\b(weather|temperature|rain|forecast)\b/.test(low)) {
+        try {
+          const cityMatch = low.match(/\bin\s+([a-z\s]+)$/);
+          const city = cityMatch ? cityMatch[1].trim() : "Hyderabad";
+          const geoRes = await fetch("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(city) + "&count=1");
+          const geo = await geoRes.json();
+          if (geo.results && geo.results[0]) {
+            const { latitude, longitude, name } = geo.results[0];
+            const wRes = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + latitude + "&longitude=" + longitude + "&current_weather=true");
+            const w = await wRes.json();
+            if (w.current_weather) {
+              return "The current temperature in " + name + " is " + w.current_weather.temperature + "°C with wind speeds of " + w.current_weather.windspeed + " km/h.";
+            }
+          }
+        } catch (_) {}
+      }
+
+      const subject = extractCleanSubject(question) || question;
+
+      // Step A: Direct exact Wikipedia article summary
       try {
-        const directUrl = "https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(topic.replace(/\s+/g, "_"));
-        const dRes = await fetch(directUrl);
-        if (dRes.ok) {
-          const dData = await dRes.json();
-          if (dData.type === "standard" && dData.extract) {
-            const summary = cleanSummary(dData.extract);
-            if (summary) return summary;
+        const directRes = await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(subject.replace(/\s+/g, "_")));
+        if (directRes.ok) {
+          const d = await directRes.json();
+          if (d.type === "standard" && d.extract) {
+            const ans = trimToTwoSentences(d.extract);
+            if (ans && !ans.toLowerCase().includes("may refer to:")) return ans;
           }
         }
       } catch (_) {}
 
-      // Step 2: Wikipedia search API for multi-word or phrased questions
+      // Step B: Wikipedia Search API with relevance ranking
       try {
-        const searchUrl = "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" +
-          encodeURIComponent(topic) +
-          "&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&exsentences=2&format=json&origin=*";
-        const sRes = await fetch(searchUrl);
+        const sUrl = "https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=" +
+          encodeURIComponent(subject) + "&srlimit=3&format=json&origin=*";
+        const sRes = await fetch(sUrl);
         if (sRes.ok) {
           const sData = await sRes.json();
-          const pages = sData && sData.query && sData.query.pages;
-          if (pages) {
-            const firstPageId = Object.keys(pages)[0];
-            const extract = pages[firstPageId] && pages[firstPageId].extract;
-            const summary = cleanSummary(extract);
-            if (summary && !summary.toLowerCase().includes("may refer to:")) {
-              return summary;
+          const hits = sData?.query?.search || [];
+          for (const hit of hits) {
+            const sumRes = await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(hit.title));
+            if (sumRes.ok) {
+              const sumData = await sumRes.json();
+              if (sumData.type === "standard" && sumData.extract) {
+                const ans = trimToTwoSentences(sumData.extract);
+                if (ans && !ans.toLowerCase().includes("may refer to:")) return ans;
+              }
             }
           }
         }
       } catch (_) {}
 
-      // Step 3: Free Dictionary API for single-word vocabulary questions
+      // Step C: Free English Dictionary for single-word definitions
       try {
-        const words = tokensOf(topic);
-        if (words.length === 1) {
-          const dictRes = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(words[0]));
+        const cleanWord = subject.replace(/[^a-zA-Z]/g, "");
+        if (cleanWord && !subject.includes(" ")) {
+          const dictRes = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(cleanWord));
           if (dictRes.ok) {
             const dictData = await dictRes.json();
             const def = dictData?.[0]?.meanings?.[0]?.definitions?.[0]?.definition;
-            if (def) return cleanSummary(def);
+            if (def) return trimToTwoSentences(def);
           }
         }
       } catch (_) {}
@@ -309,32 +396,24 @@
       return null;
     }
 
-    async function resolveQuestion(candidates) {
-      let chosenText = cleanTranscript(candidates[0] || "");
-      let localAns = null;
-
-      for (const raw of candidates) {
-        const c = cleanTranscript(raw);
-        const hit = matchLocalStrict(c);
-        if (hit) {
-          chosenText = c;
-          localAns = hit;
-          break;
+    async function answerAnyQuestion(candidates) {
+      let chosen = cleanTranscript(candidates[0] || "");
+      for (const c of candidates) {
+        const cleaned = cleanTranscript(c);
+        const instant = checkInstantAnswers(cleaned);
+        if (instant) {
+          status.textContent = '"' + cleaned + '"';
+          return instant;
         }
       }
 
-      status.textContent = '"' + chosenText + '"';
-
-      const mathAns = trySolveMath(chosenText);
-      if (mathAns) return mathAns;
-
-      if (localAns) return localAns;
-
+      status.textContent = '"' + chosen + '"';
       replyBox.textContent = "Thinking...";
-      const wikiAns = await fetchAccurateAnswer(chosenText);
-      if (wikiAns) return wikiAns;
 
-      return "I couldn't find a verified answer for " + chosenText + ". Please try asking in a slightly different way!";
+      const knowledge = await fetchSmartKnowledge(chosen);
+      if (knowledge) return knowledge;
+
+      return 'I heard "' + chosen + '", could you say that once more clearly?';
     }
 
     const replyBox = document.getElementById("replyBox");
@@ -360,7 +439,7 @@
       const q = textInput.value.trim();
       if (!q) return;
       textInput.value = "";
-      const ans = await resolveQuestion([q]);
+      const ans = await answerAnyQuestion([q]);
       speak(ans);
     }
     sendBtn.onclick = handleTextAsk;
@@ -410,7 +489,7 @@
           status.textContent = "Didn't hear anything — tap again";
           return;
         }
-        const ans = await resolveQuestion(finalAlternatives);
+        const ans = await answerAnyQuestion(finalAlternatives);
         speak(ans);
       };
 
