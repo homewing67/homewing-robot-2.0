@@ -6,56 +6,37 @@
 <style>
   *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
   body{background:#f1f5f9;color:#0f172a;margin:0;padding:18px;max-width:1040px;margin:auto}
-  .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:#fff;padding:14px 18px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:14px}
-  h1{margin:0;font-size:1.25rem;color:#0f172a} .sub{margin:3px 0 0;font-size:.85rem;color:#64748b}
-  .btns{display:flex;flex-wrap:wrap;gap:6px}
-  button{background:#e2e8f0;color:#1e293b;border:none;padding:8px 12px;border-radius:8px;font-weight:600;font-size:.82rem;cursor:pointer}
-  button.on{background:#2563eb;color:#fff} button.dl{background:#16a34a;color:#fff}
+  .top{background:#fff;padding:16px 20px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:14px}
+  h1{margin:0;font-size:1.25rem;color:#0f172a} .sub{margin:4px 0 0;font-size:.85rem;color:#64748b}
   .box{background:#fff;border-radius:12px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:14px;overflow-x:auto}
   svg{width:100%;min-width:860px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;display:block}
-  .w{fill:none;stroke-width:3.8;stroke-linecap:round;transition:opacity .2s}
-  table{width:100%;border-collapse:collapse;font-size:.88rem}
-  th,td{padding:9px 11px;border-bottom:1px solid #e2e8f0;text-align:left}
-  th{background:#f8fafc;color:#1e293b}
+  .w{fill:none;stroke-width:3.8;stroke-linecap:round}
+  .row{padding:9px 10px;border-bottom:1px solid #e2e8f0;font-size:.88rem}
+  .badge{display:inline-block;padding:2px 8px;border-radius:6px;color:#fff;font-weight:700;font-size:.78rem;margin-right:6px}
 </style>
 </head>
 <body>
 <div class="top">
-  <div><h1>Homewing Companion Robot — Realistic Hardware Wiring</h1>
-  <p class="sub">Click a step below to view 4–6 wires at a time without clutter</p></div>
-  <div class="btns">
-    <button class="on" onclick="show('all',this)">All Wires (19)</button>
-    <button onclick="show('s1',this)">Step 1: OLED (4)</button>
-    <button onclick="show('s2',this)">Step 2: Driver (5)</button>
-    <button onclick="show('s3',this)">Step 3: Motors (4)</button>
-    <button onclick="show('s4',this)">Step 4: Power (6)</button>
-    <button class="dl" onclick="saveImg()">Download PNG</button>
-  </div>
+  <h1>Homewing Companion Robot — Official Hardware Wiring Reference</h1>
+  <p class="sub">ESP32-C3 SuperMini + DRV8833 + 1.3" I2C OLED + 2x N20 Motors + 3.7V Battery &amp; 5V Boost Module</p>
 </div>
 <div class="box">
-<svg id="svg" viewBox="0 0 960 490" xmlns="http://w3.org">
+<svg viewBox="0 0 960 490" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0L0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width=".8"/></pattern>
-    <filter id="sh" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity=".15"/></filter>
   </defs>
   <rect width="960" height="490" fill="url(#g)"/>
+  <rect x="315" y="25" width="310" height="440" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="462" y="32" width="16" height="426" rx="3" fill="#e2e8f0"/>
+  <text x="470" y="232" fill="#94a3b8" font-size="10" font-weight="bold" text-anchor="middle">170-POINT MINI BREADBOARD</text>
 
-  <!-- 170-Point White Mini Breadboard -->
-  <g filter="url(#sh)">
-    <rect x="315" y="25" width="310" height="440" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
-    <rect x="462" y="32" width="16" height="426" rx="3" fill="#e2e8f0"/>
-    <text x="470" y="232" fill="#94a3b8" font-size="10" font-weight="bold" text-anchor="middle">170-POINT MINI BREADBOARD</text>
-  </g>
-
-  <!-- ESP32-C3 SuperMini (Rows 1-8) -->
-  <g filter="url(#sh)">
-    <rect x="405" y="45" width="130" height="168" rx="6" fill="#1e293b"/>
-    <rect x="444" y="33" width="52" height="20" rx="3" fill="#cbd5e1" stroke="#64748b"/>
-    <text x="470" y="47" fill="#1e293b" font-size="9" font-weight="bold" text-anchor="middle">USB-C</text>
-    <rect x="438" y="88" width="64" height="64" rx="4" fill="#334155" stroke="#64748b"/>
-    <text x="470" y="117" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">ESP32-C3</text>
-    <text x="470" y="131" fill="#94a3b8" font-size="9" text-anchor="middle">SuperMini</text>
-  </g>
+  <!-- ESP32-C3 SuperMini -->
+  <rect x="405" y="45" width="130" height="168" rx="6" fill="#1e293b"/>
+  <rect x="444" y="33" width="52" height="20" rx="3" fill="#cbd5e1" stroke="#64748b"/>
+  <text x="470" y="47" fill="#1e293b" font-size="9" font-weight="bold" text-anchor="middle">USB-C</text>
+  <rect x="438" y="88" width="64" height="64" rx="4" fill="#334155" stroke="#64748b"/>
+  <text x="470" y="117" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">ESP32-C3</text>
+  <text x="470" y="131" fill="#94a3b8" font-size="9" text-anchor="middle">SuperMini</text>
   <g font-size="10" font-weight="bold" fill="#1e293b">
     <text x="400" y="64" text-anchor="end">5V (L1)</text><text x="400" y="84" text-anchor="end">GND (L2)</text>
     <text x="400" y="104" text-anchor="end">3V3 (L3)</text><text x="400" y="124" text-anchor="end">GPIO4 (L4)</text>
@@ -63,13 +44,11 @@
     <text x="540" y="124">GPIO9/SCL (R4)</text><text x="540" y="144">GPIO8/SDA (R5)</text><text x="540" y="204">GPIO5 (R8)</text>
   </g>
 
-  <!-- Red DRV8833 Module (Rows 10-17) -->
-  <g filter="url(#sh)">
-    <rect x="405" y="255" width="130" height="195" rx="6" fill="#dc2626"/>
-    <rect x="444" y="320" width="52" height="58" rx="3" fill="#1e293b"/>
-    <text x="470" y="347" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">DRV8833</text>
-    <text x="470" y="361" fill="#fecaca" font-size="8" text-anchor="middle">Driver</text>
-  </g>
+  <!-- Red DRV8833 Module -->
+  <rect x="405" y="255" width="130" height="195" rx="6" fill="#dc2626"/>
+  <rect x="444" y="320" width="52" height="58" rx="3" fill="#1e293b"/>
+  <text x="470" y="347" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">DRV8833</text>
+  <text x="470" y="361" fill="#fecaca" font-size="8" text-anchor="middle">Driver</text>
   <g font-size="10" font-weight="bold" fill="#1e293b">
     <text x="400" y="274" text-anchor="end">VCC</text><text x="400" y="294" text-anchor="end">GND</text>
     <text x="400" y="314" text-anchor="end">EEP/SLP</text><text x="400" y="334" text-anchor="end">AIN1</text>
@@ -79,73 +58,63 @@
     <text x="540" y="364">BOUT1</text><text x="540" y="384">BOUT2</text>
   </g>
 
-  <!-- 1.3" Blue OLED Module -->
-  <g filter="url(#sh)">
-    <rect x="695" y="40" width="220" height="150" rx="8" fill="#1d4ed8"/>
-    <rect x="720" y="55" width="170" height="88" rx="4" fill="#0f172a"/>
-    <rect x="758" y="82" width="28" height="24" rx="6" fill="#38bdf8"/>
-    <rect x="824" y="82" width="28" height="24" rx="6" fill="#38bdf8"/>
-    <text x="805" y="172" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">1.3" I2C OLED Display</text>
-  </g>
+  <!-- 1.3" Blue OLED -->
+  <rect x="695" y="40" width="220" height="150" rx="8" fill="#1d4ed8"/>
+  <rect x="720" y="55" width="170" height="88" rx="4" fill="#0f172a"/>
+  <rect x="758" y="82" width="28" height="24" rx="6" fill="#38bdf8"/>
+  <rect x="824" y="82" width="28" height="24" rx="6" fill="#38bdf8"/>
+  <text x="805" y="172" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">1.3" I2C OLED Display</text>
   <g font-size="10" font-weight="bold" fill="#1e293b">
     <text x="690" y="68" text-anchor="end">GND</text><text x="690" y="92" text-anchor="end">VCC</text>
     <text x="690" y="124" text-anchor="end">SCL</text><text x="690" y="144" text-anchor="end">SDA</text>
   </g>
 
-  <!-- Two Yellow N20 Gear Motors -->
-  <g filter="url(#sh)">
-    <rect x="715" y="255" width="185" height="65" rx="8" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
-    <rect x="835" y="255" width="65" height="65" rx="6" fill="#cbd5e1"/>
-    <text x="775" y="292" fill="#1e293b" font-size="11" font-weight="bold" text-anchor="middle">Left N20 Motor</text>
-    <rect x="715" y="345" width="185" height="65" rx="8" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
-    <rect x="835" y="345" width="65" height="65" rx="6" fill="#cbd5e1"/>
-    <text x="775" y="382" fill="#1e293b" font-size="11" font-weight="bold" text-anchor="middle">Right N20 Motor</text>
-  </g>
+  <!-- Two Yellow N20 Motors -->
+  <rect x="715" y="255" width="185" height="65" rx="8" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+  <rect x="835" y="255" width="65" height="65" rx="6" fill="#cbd5e1"/>
+  <text x="775" y="292" fill="#1e293b" font-size="11" font-weight="bold" text-anchor="middle">Left N20 Motor</text>
+  <rect x="715" y="345" width="185" height="65" rx="8" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+  <rect x="835" y="345" width="65" height="65" rx="6" fill="#cbd5e1"/>
+  <text x="775" y="382" fill="#1e293b" font-size="11" font-weight="bold" text-anchor="middle">Right N20 Motor</text>
 
-  <!-- Power Block: 3.7V Battery + 3-Pin Switch + 5V Boost -->
-  <g filter="url(#sh)">
-    <rect x="35" y="40" width="195" height="75" rx="8" fill="#16a34a"/>
-    <rect x="230" y="64" width="10" height="26" rx="2" fill="#94a3b8"/>
-    <text x="132" y="82" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">3.7V Li-Ion Battery</text>
-    <rect x="35" y="145" width="195" height="68" rx="8" fill="#475569"/>
-    <rect x="95" y="137" width="26" height="10" rx="2" fill="#0f172a"/>
-    <text x="132" y="177" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">3-Pin Slide Switch</text>
-    <text x="132" y="193" fill="#cbd5e1" font-size="9" text-anchor="middle">Middle: Bat+ | Side: Boost</text>
-    <rect x="35" y="250" width="195" height="150" rx="8" fill="#2563eb"/>
-    <text x="132" y="322" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">5V Boost Module</text>
-    <text x="132" y="340" fill="#dbeafe" font-size="10" text-anchor="middle">3.7V ➔ 5.0V Step-Up</text>
-  </g>
+  <!-- 3.7V Battery + 3-Pin Switch + 5V Boost -->
+  <rect x="35" y="40" width="195" height="75" rx="8" fill="#16a34a"/>
+  <rect x="230" y="64" width="10" height="26" rx="2" fill="#94a3b8"/>
+  <text x="132" y="82" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">3.7V Li-Ion Battery</text>
+  <rect x="35" y="145" width="195" height="68" rx="8" fill="#475569"/>
+  <rect x="95" y="137" width="26" height="10" rx="2" fill="#0f172a"/>
+  <text x="132" y="177" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">3-Pin Slide Switch</text>
+  <text x="132" y="193" fill="#cbd5e1" font-size="9" text-anchor="middle">Middle: Bat+ | Side: Boost</text>
+  <rect x="35" y="250" width="195" height="150" rx="8" fill="#2563eb"/>
+  <text x="132" y="322" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">5V Boost Module</text>
+  <text x="132" y="340" fill="#dbeafe" font-size="10" text-anchor="middle">3.7V to 5.0V Step-Up</text>
 
-  <!-- Smooth Insulated Wires -->
-  <path class="w s1" stroke="#334155" d="M355,80 C320,80 320,14 665,14 C685,14 675,64 695,64"/>
-  <path class="w s1" stroke="#f97316" d="M355,100 C330,100 330,22 655,22 C675,22 675,88 695,88"/>
-  <path class="w s1" stroke="#9333ea" d="M590,120 C640,120 645,120 695,120"/>
-  <path class="w s1" stroke="#db2777" d="M590,140 C640,140 645,140 695,140"/>
-
-  <path class="w s2" stroke="#0891b2" d="M355,160 C300,160 300,330 355,330"/>
-  <path class="w s2" stroke="#16a34a" d="M355,140 C290,140 290,350 355,350"/>
-  <path class="w s2" stroke="#ca8a04" d="M355,120 C280,120 280,370 355,370"/>
-  <path class="w s2" stroke="#2563eb" d="M590,200 C645,200 645,425 470,425 C340,425 320,390 355,390"/>
-  <path class="w s2" stroke="#f97316" d="M355,100 C310,100 310,310 355,310"/>
-
-  <path class="w s3" stroke="#eab308" d="M590,280 C650,280 655,275 715,275"/>
-  <path class="w s3" stroke="#d97706" d="M590,300 C650,300 655,300 715,300"/>
-  <path class="w s3" stroke="#10b981" d="M590,360 C650,360 655,365 715,365"/>
-  <path class="w s3" stroke="#059669" d="M590,380 C650,380 655,390 715,390"/>
-
-  <path class="w s4" stroke="#dc2626" d="M240,68 C265,68 265,162 230,162"/>
-  <path class="w s4" stroke="#dc2626" d="M230,185 C265,185 265,270 230,270"/>
-  <path class="w s4" stroke="#334155" d="M230,98 C252,98 252,295 230,295"/>
-  <path class="w s4" stroke="#dc2626" d="M230,350 C272,350 272,60 355,60 M272,270 L355,270"/>
-  <path class="w s4" stroke="#334155" d="M230,380 C262,380 262,80 355,80 M262,290 L355,290"/>
+  <!-- Insulated Wires -->
+  <path class="w" stroke="#334155" d="M355,80 C320,80 320,14 665,14 C685,14 675,64 695,64"/>
+  <path class="w" stroke="#f97316" d="M355,100 C330,100 330,22 655,22 C675,22 675,88 695,88"/>
+  <path class="w" stroke="#9333ea" d="M590,120 C640,120 645,120 695,120"/>
+  <path class="w" stroke="#db2777" d="M590,140 C640,140 645,140 695,140"/>
+  <path class="w" stroke="#0891b2" d="M355,160 C300,160 300,330 355,330"/>
+  <path class="w" stroke="#16a34a" d="M355,140 C290,140 290,350 355,350"/>
+  <path class="w" stroke="#ca8a04" d="M355,120 C280,120 280,370 355,370"/>
+  <path class="w" stroke="#2563eb" d="M590,200 C645,200 645,425 470,425 C340,425 320,390 355,390"/>
+  <path class="w" stroke="#f97316" d="M355,100 C310,100 310,310 355,310"/>
+  <path class="w" stroke="#eab308" d="M590,280 C650,280 655,275 715,275"/>
+  <path class="w" stroke="#d97706" d="M590,300 C650,300 655,300 715,300"/>
+  <path class="w" stroke="#10b981" d="M590,360 C650,360 655,365 715,365"/>
+  <path class="w" stroke="#059669" d="M590,380 C650,380 655,390 715,390"/>
+  <path class="w" stroke="#dc2626" d="M240,68 C265,68 265,162 230,162"/>
+  <path class="w" stroke="#dc2626" d="M230,185 C265,185 265,270 230,270"/>
+  <path class="w" stroke="#334155" d="M230,98 C252,98 252,295 230,295"/>
+  <path class="w" stroke="#dc2626" d="M230,350 C272,350 272,60 355,60 M272,270 L355,270"/>
+  <path class="w" stroke="#334155" d="M230,380 C262,380 262,80 355,80 M262,290 L355,290"/>
 </svg>
 </div>
-
 <div class="box">
-<table>
-  <tr><th>Step</th><th>From Pin</th><th>To Pin</th><th>Wire Purpose</th></tr>
-  <tr><td>Step 1</td><td>ESP32 GND (L2) &amp; 3V3 (L3)</td><td>1.3" OLED GND &amp; VCC</td><td>Display Power</td></tr>
-  <tr><td>Step 1</td><td>ESP32 GPIO 9 (R4) &amp; GPIO 8 (R5)</td><td>1.3" OLED SCL &amp; SDA</td><td>I2C Face Graphics</td></tr>
-  <tr><td>Step 2</td><td>ESP32 GPIO 2 (L6) &amp; GPIO 3 (L5)</td><td>DRV8833 AIN1 &amp; AIN2</td><td>Left Motor Forward/Back</td></tr>
-  <tr><td>Step 2</td><td>ESP32 GPIO 4 (L4) &amp; GPIO 5 (R8)</td><td>DRV8833 BIN1 &amp; BIN2</td><td>Right Motor Forward/Back</td></tr>
-  <tr><td>Step 2</td><td>ESP32 3V3 (L3)</td><td>DRV8833 EEP / SLP</td><td>Enables Motor Driver</td></tr>
+  <div class="row"><span class="badge" style="background:#9333ea">Step 1: OLED</span> ESP32 GND (L2) &rarr; OLED GND | ESP32 3V3 (L3) &rarr; OLED VCC | GPIO 9 (R4) &rarr; SCL | GPIO 8 (R5) &rarr; SDA</div>
+  <div class="row"><span class="badge" style="background:#0891b2">Step 2: Driver</span> GPIO 2 (L6) &rarr; AIN1 | GPIO 3 (L5) &rarr; AIN2 | GPIO 4 (L4) &rarr; BIN1 | GPIO 5 (R8) &rarr; BIN2 | 3V3 (L3) &rarr; EEP/SLP</div>
+  <div class="row"><span class="badge" style="background:#ca8a04">Step 3: Motors</span> DRV8833 AOUT1 &amp; AOUT2 &rarr; Left N20 Motor | DRV8833 BOUT1 &amp; BOUT2 &rarr; Right N20 Motor</div>
+  <div class="row"><span class="badge" style="background:#dc2626">Step 4: Power</span> Battery (+) &rarr; Switch Middle &rarr; Switch Side &rarr; Boost IN+ (Bat- &rarr; IN-) | Boost OUT+ &rarr; ESP32 5V &amp; DRV VCC | Boost OUT- &rarr; Common GND</div>
+</div>
+</body>
+</html>
