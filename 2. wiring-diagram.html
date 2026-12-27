@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><title>Homewing Wiring Reference</title>
+<style>
+  body{font-family:sans-serif;background:#0f172a;color:#f8fafc;padding:20px;max-width:960px;margin:auto}
+  h1{color:#38bdf8;font-size:1.3rem} .card{background:#1e293b;border-radius:10px;padding:15px;margin-top:15px}
+  table{width:100%;border-collapse:collapse;font-size:.9rem} th,td{padding:8px 10px;border-bottom:1px solid #334155;text-align:left}
+  th{color:#38bdf8;background:#0b1120} svg{width:100%;background:#0b1120;border-radius:8px}
+</style>
+</head>
+<body>
+<h1>Homewing Robot — Official Wiring Diagram &amp; Pinout</h1>
+<div class="card">
+<svg viewBox="0 0 900 440" xmlns="http://w3.org">
+  <rect width="900" height="440" fill="#0b1120"/>
+  <!-- Wires -->
+  <path stroke="#64748b" stroke-width="3" fill="none" d="M330,75 L310,75 L310,15 L650,15 L650,60 L670,60"/>
+  <path stroke="#f97316" stroke-width="3" fill="none" d="M330,100 L300,100 L300,24 L640,24 L640,85 L670,85"/>
+  <path stroke="#a855f7" stroke-width="3" fill="none" d="M550,125 L670,110"/>
+  <path stroke="#ec4899" stroke-width="3" fill="none" d="M550,150 L670,135"/>
+  <path stroke="#06b6d4" stroke-width="3" fill="none" d="M330,175 L285,175 L285,335 L330,335"/>
+  <path stroke="#22c55e" stroke-width="3" fill="none" d="M330,150 L275,150 L275,360 L330,360"/>
+  <path stroke="#eab308" stroke-width="3" fill="none" d="M330,125 L265,125 L265,385 L330,385"/>
+  <path stroke="#3b82f6" stroke-width="3" fill="none" d="M550,180 L585,180 L585,410 L330,410"/>
+  <path stroke="#f97316" stroke-width="3" fill="none" d="M300,100 L300,310 L330,310"/>
+  <path stroke="#f59e0b" stroke-width="3" fill="none" d="M550,275 L670,275 M550,300 L670,300"/>
+  <path stroke="#10b981" stroke-width="3" fill="none" d="M550,355 L670,355 M550,380 L670,380"/>
+  <path stroke="#ef4444" stroke-width="3" fill="none" d="M210,60 L235,60 L235,155 L210,155 M210,175 L235,175 L235,260 L210,260 M210,330 L250,330 L250,50 L330,50 M250,260 L330,260"/>
+  <path stroke="#64748b" stroke-width="3" fill="none" d="M210,95 L225,95 L225,285 L210,285 M210,360 L242,360 L242,75 L330,75 M242,285 L330,285"/>
+  <!-- Blocks -->
+  <rect x="330" y="35" width="220" height="175" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <text x="440" y="125" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">ESP32-C3 SuperMini</text>
+  <g fill="#e2e8f0" font-size="11" font-weight="bold">
+    <text x="340" y="54">5V (L1)</text><text x="340" y="79">GND (L2)</text><text x="340" y="104">3V3 (L3)</text>
+    <text x="340" y="129">GPIO4 (L4)</text><text x="340" y="154">GPIO3 (L5)</text><text x="340" y="179">GPIO2 (L6)</text>
+    <text x="540" y="129" text-anchor="end">GPIO9/SCL (R4)</text><text x="540" y="154" text-anchor="end">GPIO8/SDA (R5)</text><text x="540" y="184" text-anchor="end">GPIO5 (R8)</text>
+  </g>
+  <rect x="670" y="40" width="190" height="115" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="2"/>
+  <text x="765" y="100" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">1.3" I2C OLED</text>
+  <g fill="#e2e8f0" font-size="11"><text x="680" y="64">GND</text><text x="680" y="89">VCC</text><text x="680" y="114">SCL</text><text x="680" y="139">SDA</text></g>
+  <rect x="330" y="240" width="220" height="185" rx="8" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
+  <text x="440" y="335" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">DRV8833 Driver</text>
+  <g fill="#e2e8f0" font-size="11" font-weight="bold">
+    <text x="340" y="264">VCC</text><text x="340" y="289">GND</text><text x="340" y="314">EEP/SLP</text>
+    <text x="340" y="339">AIN1</text><text x="340" y="364">AIN2</text><text x="340" y="389">BIN1</text><text x="340" y="414">BIN2</text>
+    <text x="540" y="279" text-anchor="end">AOUT1</text><text x="540" y="304" text-anchor="end">AOUT2</text>
+    <text x="540" y="359" text-anchor="end">BOUT1</text><text x="540" y="384" text-anchor="end">BOUT2</text>
+  </g>
+  <rect x="670" y="255" width="190" height="60" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+  <text x="765" y="290" fill="#fbbf24" font-size="12" font-weight="bold" text-anchor="middle">Left N20 Motor</text>
+  <rect x="670" y="335" width="190" height="60" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+  <text x="765" y="370" fill="#34d399" font-size="12" font-weight="bold" text-anchor="middle">Right N20 Motor</text>
+  <rect x="30" y="40" width="180" height="70" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+  <text x="120" y="80" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">3.7V Battery (+/-)</text>
+  <rect x="30" y="135" width="180" height="60" rx="8" fill="#1e293b" stroke="#eab308" stroke-width="2"/>
+  <text x="120" y="170" fill="#facc15" font-size="12" font-weight="bold" text-anchor="middle">3-Pin Switch (Mid+Side)</text>
+  <rect x="30" y="240" width="180" height="140" rx="8" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
+  <text x="120" y="315" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">5V Boost Module</text>
+</svg>
+</div>
+<div class="card">
+<table>
+  <tr><th>Group</th><th>From</th><th>To</th><th>Function</th></tr>
+  <tr><td>OLED</td><td>ESP32 GND (L2) / 3V3 (L3)</td><td>OLED GND / VCC</td><td>Display Power</td></tr>
+  <tr><td>OLED</td><td>ESP32 GPIO 9 (R4) / GPIO 8 (R5)</td><td>OLED SCL / SDA</td><td>I2C Screen Data</td></tr>
+  <tr><td>Driver</td><td>ESP32 GPIO 2 (L6) / GPIO 3 (L5)</td><td>DRV8833 AIN1 / AIN2</td><td>Left Motor Control</td></tr>
+  <tr><td>Driver</td><td>ESP32 GPIO 4 (L4) / GPIO 5 (R8)</td><td>DRV8833 BIN1 / BIN2</td><td>Right Motor Control</td></tr>
+  <tr><td>Driver</td><td>ESP32 3V3 (L3)</td><td>DRV8833 EEP / SLP</td><td>Enable Driver</td></tr>
+  <tr><td>Motors</td><td>DRV8833 AOUT1-2 / BOUT1-2</td><td>Left / Right N20 Motors</td><td>Motor Drive Outputs</td></tr>
+  <tr><td>Power</td><td>Battery (+) &rarr; Switch Mid &rarr; Side</td><td>5V Boost IN+ (Bat- to IN-)</td><td>Main Power Switch</td></tr>
+  <tr><td>Power</td><td>5V Boost OUT+ / OUT-</td><td>ESP32 5V &amp; DRV VCC / Common GND</td><td>Regulated 5V Rail</td></tr>
+</table>
+</div>
+</body>
+</html>
